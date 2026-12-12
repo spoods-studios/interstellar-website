@@ -35,9 +35,13 @@ Tests that bind ports add `FORGE_PORT_OFFSET` to their base port and tests that 
 - `npm test` runs `bash tests/run-all.sh`.
 - Setup: `npm ci`
 - All tests: `npm test`
-- CI full suite: `test`
 - Test: `bash tests/run-all.sh {test}` (a script path, e.g. `tests/post.smoke.sh`).
 - Changed tests: `bash tests/changed.sh {files}`
+- T0: `bash tests/changed.sh {files}`, runner local, budget 2m
+- T1: `npm test`, runner local, budget 5m
+- T2: same as T1
+- T3: none
+- T4: none
 - Perf log: `npm run build && bash tools/perf-log.sh`
 
 ## Gates
