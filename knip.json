@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/pages/**/*.astro", "tests/*.mjs", "tests/helpers/*.mjs"],
+  "project": ["src/**/*.{astro,ts,tsx,js,mjs}", "tests/**/*.{js,mjs}", "*.{js,mjs,ts}"],
+  "ignoreDependencies": ["@astrojs/check", "@astrojs/markdown-satteri"]
+}

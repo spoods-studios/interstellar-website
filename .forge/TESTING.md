@@ -38,9 +38,9 @@ Tests that bind ports add `FORGE_PORT_OFFSET` to their base port and tests that 
 - Test: `bash tests/run-all.sh {test}` (a script path, e.g. `tests/post.smoke.sh`).
 - Changed tests: `bash tests/changed.sh {files}`
 - T0: `bash tests/changed.sh {files}`, runner local, budget 2m
-- T1: `npm test`, runner local, budget 5m
+- T1: `tools/run-tier.sh T1 {files}`, runner local, budget 5m
 - T2: same as T1
-- T3: none
+- T3: `tools/run-tier.sh T3`, runner local, budget 2m
 - T4: none
 - Perf log: `npm run build && bash tools/perf-log.sh`
 

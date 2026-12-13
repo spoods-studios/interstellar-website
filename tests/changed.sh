@@ -9,6 +9,8 @@ for f in "$@"; do
   case $f in
     package.json | package-lock.json | astro.config.mjs | tsconfig.json | src/content.config.ts | tests/helpers/* | tests/run-all.sh | tests/changed.sh)
       exec bash tests/run-all.sh ;;
+    .prettierrc.json | .prettierignore | eslint.config.mjs | knip.json | .git-blame-ignore-revs | tools/check-format.sh | tools/check-lint.sh | tools/check-unused.sh | tools/run-tier.sh)
+      scripts+=(tests/kit-web.smoke.sh) ;;
     tests/*.smoke.sh | tests/lib.smoke.mjs)
       [ ! -e "$f" ] || scripts+=("$f") ;;
     src/* | devlog/* | roadmap/* | pages/* | public/* | assets/*)
