@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-caller_pwd=$(pwd)
-repo_root=$(cd "$(dirname "$0")/.." && pwd)
+caller_pwd=$(pwd -P)
+repo_root=$(cd "$(dirname "$0")/.." && pwd -P)
 
 bin_dir="$repo_root/node_modules/.bin"
 if [ ! -x "$bin_dir/eslint" ]; then
   common_git=$(git -C "$repo_root" rev-parse --git-common-dir 2>/dev/null || true)
   if [ -n "$common_git" ]; then
-    common_root=$(cd "$repo_root" && cd "$common_git/.." && pwd)
+    common_root=$(cd "$repo_root" && cd "$common_git/.." && pwd -P)
     if [ -x "$common_root/node_modules/.bin/eslint" ]; then
       bin_dir="$common_root/node_modules/.bin"
     fi
@@ -39,6 +39,7 @@ if [ $# -eq 0 ] || [ "$1" = "--all" ]; then
       repo_files+=("$rel")
     fi
   done < <(git -C "$repo_root" ls-files)
+  wait "$!"
 else
   for arg in "$@"; do
     case "$arg" in
@@ -49,6 +50,9 @@ else
     [ -f "$abs" ] || continue
     is_lint_file "$abs" || continue
     case "$abs" in
+      "$repo_root/.git"/*)
+        ext_files+=("$abs")
+        ;;
       "$repo_root"/*)
         repo_files+=("${abs#"$repo_root"/}")
         run_astro_check=1
