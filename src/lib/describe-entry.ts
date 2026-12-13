@@ -59,8 +59,8 @@ export function truncate(s: string, max = 160): string {
 
 // D-58: no prose at all means the content file is malformed. Fail the build
 // naming the entry rather than shipping an empty og:description.
-export function describeBody(body: string, entryId: string): string {
-  const block = firstProseBlock(body);
+export function describeBody(body: string | undefined, entryId: string): string {
+  const block = body ? firstProseBlock(body) : null;
   if (block === null) {
     throw new Error(
       `${entryId}: entry body yields no extractable prose block — check that the file has a paragraph after its heading, image or blockquote chrome`
