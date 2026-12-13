@@ -47,10 +47,7 @@ const mdastPlugins = [];
 // someone forgetting to add a line here, not by the preflight silently
 // scoping itself to whichever trees happened to exist when it was written
 // (which is exactly how pages/ was missed originally).
-const CONTENT_TREES = [
-  { root: ROADMAP_ROOT },
-  { root: PAGES_ROOT, recursive: true },
-];
+const CONTENT_TREES = [{ root: ROADMAP_ROOT }, { root: PAGES_ROOT, recursive: true }];
 
 function collectMarkdownFiles(root, { recursive = false, exclude = [] } = {}) {
   const files = [];

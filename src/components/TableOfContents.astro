@@ -20,7 +20,9 @@ const toc = buildToc(headings);
     <ul>
       {toc.map((h) => (
         <li>
-          <a href={`#${h.slug}`} data-depth={h.depth}>{h.text}</a>
+          <a href={`#${h.slug}`} data-depth={h.depth}>
+            {h.text}
+          </a>
         </li>
       ))}
     </ul>

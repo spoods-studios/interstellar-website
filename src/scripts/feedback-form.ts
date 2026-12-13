@@ -1,4 +1,10 @@
-import { MAX_TEXT_CODE_POINTS, buildPayload, codePointCount, sendReport, type SendState } from '../lib/feedback';
+import {
+  MAX_TEXT_CODE_POINTS,
+  buildPayload,
+  codePointCount,
+  sendReport,
+  type SendState,
+} from '../lib/feedback';
 
 type View = { tone: 'busy' | 'ok' | 'bad'; title: string; detail: string };
 
@@ -10,7 +16,11 @@ const PROMPTS: Record<string, string> = {
 const SENDING: View = { tone: 'busy', title: 'Sending', detail: 'Hold on a moment.' };
 
 const REFUSALS: Record<string, View> = {
-  'empty text': { tone: 'bad', title: 'Not sent: the text is empty', detail: 'Write what happened, then send again.' },
+  'empty text': {
+    tone: 'bad',
+    title: 'Not sent: the text is empty',
+    detail: 'Write what happened, then send again.',
+  },
   'text too long': {
     tone: 'bad',
     title: `Not sent: the text is over ${MAX_TEXT_CODE_POINTS} characters`,
@@ -21,11 +31,17 @@ const REFUSALS: Record<string, View> = {
 function viewOf(result: SendState): View {
   switch (result.state) {
     case 'sent':
-      return { tone: 'ok', title: 'Sent', detail: 'Thank you. It goes to the tracker. The form is clear for another report.' };
+      return {
+        tone: 'ok',
+        title: 'Sent',
+        detail: 'Thank you. It goes to the tracker. The form is clear for another report.',
+      };
     case 'rejected':
       return {
         tone: 'bad',
-        title: result.reason ? `Not sent: ${result.reason}` : 'Not sent: the tracker refused the report',
+        title: result.reason
+          ? `Not sent: ${result.reason}`
+          : 'Not sent: the tracker refused the report',
         detail: 'Your text stays in the box. Change it, then send again.',
       };
     case 'rate-limited':
@@ -63,7 +79,8 @@ export function initFeedbackForm(form: HTMLFormElement): void {
   const statusTitle = part<HTMLElement>(form, '[data-status-title]');
   const statusDetail = part<HTMLElement>(form, '[data-status-detail]');
 
-  const kind = () => form.querySelector<HTMLInputElement>('input[name="kind"]:checked')?.value ?? 'bug';
+  const kind = () =>
+    form.querySelector<HTMLInputElement>('input[name="kind"]:checked')?.value ?? 'bug';
 
   const syncCount = () => {
     const n = codePointCount(text.value);

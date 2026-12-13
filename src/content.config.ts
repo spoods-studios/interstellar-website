@@ -23,8 +23,13 @@ const pages = defineCollection({
     pattern: ['*.md', 'legal/*.md'],
     base: './pages',
     generateId: ({ entry, data }) => {
-      if (entry.startsWith('legal/') && (typeof data.version !== 'string' || data.effective == null)) {
-        throw new Error(`pages/${entry}: legal pages must set version (a quoted string) and effective (a date) in frontmatter`);
+      if (
+        entry.startsWith('legal/') &&
+        (typeof data.version !== 'string' || data.effective == null)
+      ) {
+        throw new Error(
+          `pages/${entry}: legal pages must set version (a quoted string) and effective (a date) in frontmatter`
+        );
       }
       return entry.replace(/\.md$/, '');
     },
