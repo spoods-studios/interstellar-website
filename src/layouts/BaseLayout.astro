@@ -1,7 +1,13 @@
 ---
 import '../styles/global.css';
 import NewsletterForm from '../components/NewsletterForm.astro';
-import { DISCORD_INVITE_URL, SITE_NAME, SITE_TAGLINE, OG_DEFAULT, assertGoatcounterConfigured } from '../lib/site.mjs';
+import {
+  DISCORD_INVITE_URL,
+  SITE_NAME,
+  SITE_TAGLINE,
+  OG_DEFAULT,
+  assertGoatcounterConfigured,
+} from '../lib/site.mjs';
 
 export interface Props {
   title: string;
@@ -90,18 +96,36 @@ const onFeedback = pathname.startsWith(feedbackHref);
         is:inline
         data-goatcounter={`https://${goatcounterCode}.goatcounter.com/count`}
         async
-        src="//gc.zgo.at/count.js"></script>
+        src="//gc.zgo.at/count.js"
+      ></script>
     )}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
   </head>
   <body>
     <header class="head">
-      <a class="mark" href={base}>Interstellar Engine <span>/ Setare Aerospace</span></a>
+      <a class="mark" href={base}>
+        Interstellar Engine <span>/ Setare Aerospace</span>
+      </a>
       <nav>
-        <a href={roadmapHref} aria-current={onRoadmap ? 'page' : undefined}>Roadmap</a>
-        <a href={feedbackHref} aria-current={onFeedback ? 'page' : undefined}>Feedback</a>
-        <a class="cta" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6" /></svg>Join the Discord</a>
+        <a href={roadmapHref} aria-current={onRoadmap ? 'page' : undefined}>
+          Roadmap
+        </a>
+        <a href={feedbackHref} aria-current={onFeedback ? 'page' : undefined}>
+          Feedback
+        </a>
+        <a class="cta" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M4 12h14M13 6l6 6-6 6" />
+          </svg>
+          Join the Discord
+        </a>
       </nav>
     </header>
     <main class="page">
@@ -109,7 +133,13 @@ const onFeedback = pathname.startsWith(feedbackHref);
     </main>
     <footer>
       <NewsletterForm variant="footer" />
-      <p class="meta">© 2026 Spoods Studios · <a href={`${base}legal/eula/`}>Licence agreement</a> · <a href={`${base}legal/privacy/`}>Privacy policy</a> · <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">Join the Discord</a></p>
+      <p class="meta">
+        © 2026 Spoods Studios · <a href={`${base}legal/eula/`}>Licence agreement</a> ·{' '}
+        <a href={`${base}legal/privacy/`}>Privacy policy</a> ·{' '}
+        <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">
+          Join the Discord
+        </a>
+      </p>
     </footer>
   </body>
 </html>

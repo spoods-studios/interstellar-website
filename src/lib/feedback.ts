@@ -44,8 +44,10 @@ async function workerError(res: Response): Promise<string | null> {
 
 export async function stateFromResponse(res: Response): Promise<SendState> {
   if (res.status === 202) return { state: 'sent' };
-  if (res.status === 429) return { state: 'rate-limited', minutes: retryMinutes(res.headers.get('Retry-After')) };
-  if (res.status >= 400 && res.status < 500) return { state: 'rejected', reason: await workerError(res) };
+  if (res.status === 429)
+    return { state: 'rate-limited', minutes: retryMinutes(res.headers.get('Retry-After')) };
+  if (res.status >= 400 && res.status < 500)
+    return { state: 'rejected', reason: await workerError(res) };
   return { state: 'network-error' };
 }
 

@@ -47,7 +47,9 @@ const {
 >
   {breadcrumbs && breadcrumbs.length > 0 && (
     <nav class="breadcrumbs">
-      {breadcrumbs.map((b) => <a href={b.href}>{b.label}</a>)}
+      {breadcrumbs.map((b) => (
+        <a href={b.href}>{b.label}</a>
+      ))}
     </nav>
   )}
   {meta && <p class="meta">{meta}</p>}

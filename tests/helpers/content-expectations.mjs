@@ -77,12 +77,13 @@ function derivePagesCount() {
 
 function deriveLegalCount() {
   const dir = path.join(ROOT, 'pages', 'legal');
-  return listMarkdownFiles(dir).filter((name) => !isDraft(readFrontmatter(path.join(dir, name)))).length;
+  return listMarkdownFiles(dir).filter((name) => !isDraft(readFrontmatter(path.join(dir, name))))
+    .length;
 }
 
 function deriveStaticRouteCount() {
   return readdirSync(path.join(ROOT, 'src', 'pages'), { recursive: true }).filter(
-    (name) => name.endsWith('.astro') && !name.includes('['),
+    (name) => name.endsWith('.astro') && !name.includes('[')
   ).length;
 }
 
@@ -104,7 +105,9 @@ function main() {
   const values = deriveAll();
   if (!key || !(key in values)) {
     const validKeys = Object.keys(values).join(', ');
-    console.error(`content-expectations: unrecognised key '${key ?? ''}' -- valid keys: ${validKeys}`);
+    console.error(
+      `content-expectations: unrecognised key '${key ?? ''}' -- valid keys: ${validKeys}`
+    );
     process.exit(1);
   }
   console.log(String(values[key]));

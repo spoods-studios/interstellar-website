@@ -11,7 +11,8 @@ export function initShowcaseMotion(): void {
   const svg = main?.querySelector<SVGSVGElement>(':scope > .traj-live');
   const path = svg?.querySelector('path');
   const craft = svg?.querySelector('circle');
-  if (!main || !svg || !path || !craft) throw new Error('showcase-motion: main.page has no .traj-live path and craft');
+  if (!main || !svg || !path || !craft)
+    throw new Error('showcase-motion: main.page has no .traj-live path and craft');
   root.classList.add('js');
 
   const lenis = new Lenis({ autoRaf: false });
@@ -82,9 +83,13 @@ export function initShowcaseMotion(): void {
   enters.forEach((el, i) => {
     el.style.transitionDelay = `${(i % 4) * 70}ms`;
   });
-  const stopInView = inView(enters, (el) => {
-    el.classList.add('in');
-  }, { margin: '0px 0px -10% 0px' });
+  const stopInView = inView(
+    enters,
+    (el) => {
+      el.classList.add('in');
+    },
+    { margin: '0px 0px -10% 0px' }
+  );
 
   const teardown = (event: MediaQueryListEvent) => {
     if (!event.matches) return;

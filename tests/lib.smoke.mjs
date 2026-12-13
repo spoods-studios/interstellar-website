@@ -81,7 +81,9 @@ assert.equal(
   'Real prose here.'
 );
 assert.equal(
-  firstProseBlock('# Title\n\n> Retroactive technical devlog. Code shown as built.\n\nReal prose here.'),
+  firstProseBlock(
+    '# Title\n\n> Retroactive technical devlog. Code shown as built.\n\nReal prose here.'
+  ),
   'Real prose here.'
 );
 assert.equal(firstProseBlock('# Title\n\n- a\n- b\n\nReal prose here.'), 'Real prose here.');
@@ -156,7 +158,10 @@ assert.equal(
   assertFeedbackConfigured(' https://reports.example.workers.dev/v1/reports '),
   'https://reports.example.workers.dev/v1/reports'
 );
-assert.throws(() => assertFeedbackConfigured('http://reports.example.workers.dev/v1/reports'), /FEEDBACK_URL/);
+assert.throws(
+  () => assertFeedbackConfigured('http://reports.example.workers.dev/v1/reports'),
+  /FEEDBACK_URL/
+);
 assert.throws(() => assertFeedbackConfigured('reports.example.workers.dev'), /FEEDBACK_URL/);
 
 console.log('== newsletter ==');
@@ -196,7 +201,10 @@ assert.equal(retryMinutes('Wed, 21 Oct 2026 07:28:00 GMT'), null);
   const replying = (res) => async () => res;
   const cases = [
     [new Response(null, { status: 202 }), { state: 'sent' }],
-    [Response.json({ error: 'empty text' }, { status: 400 }), { state: 'rejected', reason: 'empty text' }],
+    [
+      Response.json({ error: 'empty text' }, { status: 400 }),
+      { state: 'rejected', reason: 'empty text' },
+    ],
     [
       Response.json({ error: 'rate limited' }, { status: 429, headers: { 'Retry-After': '1380' } }),
       { state: 'rate-limited', minutes: 23 },
@@ -206,7 +214,10 @@ assert.equal(retryMinutes('Wed, 21 Oct 2026 07:28:00 GMT'), null);
   for (const [res, want] of cases) {
     const got = await sendReport(url, payload, replying(res));
     assert.deepEqual(got, want, `status ${res.status}`);
-    assert.ok(!JSON.stringify(got).includes(text), `status ${res.status} state carries the report text`);
+    assert.ok(
+      !JSON.stringify(got).includes(text),
+      `status ${res.status} state carries the report text`
+    );
   }
   const thrown = await sendReport(url, payload, async () => {
     throw new TypeError(`Failed to fetch ${text}`);
@@ -219,7 +230,10 @@ console.log('== content-expectations ==');
 {
   const helper = fileURLToPath(new URL('./helpers/content-expectations.mjs', import.meta.url));
   for (const key of ['roadmap_count', 'pages_count', 'site_page_count']) {
-    const out = execFileSync('node', [helper, key], { env: { ...process.env, FORCE_COLOR: '3' }, encoding: 'utf8' });
+    const out = execFileSync('node', [helper, key], {
+      env: { ...process.env, FORCE_COLOR: '3' },
+      encoding: 'utf8',
+    });
     assert.match(out, /^\d+\n$/, key);
   }
 }

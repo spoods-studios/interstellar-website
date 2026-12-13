@@ -23,7 +23,10 @@ function dropLoneHighSurrogate(s: string): string {
 }
 
 export function firstProseBlock(body: string): string | null {
-  for (const block of body.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean)) {
+  for (const block of body
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .filter(Boolean)) {
     if (BLOCK_SKIP.some((re) => re.test(block))) continue;
     return block;
   }
