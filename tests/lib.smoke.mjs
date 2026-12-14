@@ -15,6 +15,7 @@ import { buildToc } from '../src/lib/toc.ts';
 import { firstProseBlock, stripInline, truncate, describeBody } from '../src/lib/describe-entry.ts';
 import { codePointCount, buildPayload, retryMinutes, sendReport } from '../src/lib/feedback.ts';
 import { assertFeedbackConfigured, assertNewsletterConfigured } from '../src/lib/site.mjs';
+import { base, normalizeBase } from '../src/lib/base.ts';
 
 console.log('== milestone-key ==');
 assert.equal(normalizeMilestone('M0.1'), 'm0.1');
@@ -238,5 +239,14 @@ console.log('== content-expectations ==');
   }
 }
 console.log('content-expectations OK');
+
+console.log('== base ==');
+assert.equal(normalizeBase('/'), '/');
+assert.equal(normalizeBase('/interstellar-website'), '/interstellar-website/');
+assert.equal(normalizeBase('/interstellar-website/'), '/interstellar-website/');
+assert.equal(normalizeBase(''), '/');
+assert.equal(normalizeBase(undefined), '/');
+assert.equal(base, '/');
+console.log('base OK');
 
 console.log('ALL CHECKS PASSED');

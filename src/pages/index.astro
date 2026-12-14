@@ -1,5 +1,6 @@
 ---
 import { Picture, getImage } from 'astro:assets';
+import { base } from '../lib/base';
 import { DISCORD_INVITE_URL, SITE_TAGLINE } from '../lib/site.mjs';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ShowcaseClip from '../components/ShowcaseClip.astro';
@@ -10,8 +11,6 @@ import buildupL1 from '../assets/showcase/buildup-l1.png';
 import buildupL2 from '../assets/showcase/buildup-l2.png';
 import orbit from '../assets/showcase/orbit.png';
 
-const rawBase = import.meta.env.BASE_URL;
-const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 const roadmapHref = `${base}roadmap/`;
 
 const still = {
