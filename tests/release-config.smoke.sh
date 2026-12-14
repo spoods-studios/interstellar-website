@@ -19,26 +19,46 @@ printf 'ok\n' >"$tmp/.forgejo/workflows/release.yml"
 printf 'ok\n' >"$tmp/.github/workflows/deploy.yml"
 printf 'ok\n' >"$tmp/tools/run-tier.sh"
 printf 'ok\n' >"$tmp/tests/live-probe.sh"
+printf 'outside\n' >"$tmp/outside.sh"
 
-if node "$CHECK" --root "$tmp" >/dev/null 2>&1; then
-  echo "FAIL: expected missing .forge/release.json to fail" >&2
-  exit 1
-fi
+expect_fail() {
+  local label="$1"
+  local pattern="$2"
+  local out
+  if out=$(node "$CHECK" --root "$tmp/repo" 2>&1); then
+    echo "FAIL: expected $label to fail, got: $out" >&2
+    exit 1
+  fi
+  if ! grep -qF -- "$pattern" <<<"$out"; then
+    echo "FAIL: $label did not report '$pattern'; got: $out" >&2
+    exit 1
+  fi
+}
 
-printf '{bad json\n' >"$tmp/.forge/release.json"
-if node "$CHECK" --root "$tmp" >/dev/null 2>&1; then
-  echo "FAIL: expected invalid JSON to fail" >&2
-  exit 1
-fi
+mkdir -p "$tmp/repo/.forge" "$tmp/repo/.forgejo/workflows" "$tmp/repo/.github/workflows" "$tmp/repo/tools" "$tmp/repo/tests"
+cp "$tmp/.forgejo/workflows/release.yml" "$tmp/repo/.forgejo/workflows/release.yml"
+cp "$tmp/.github/workflows/deploy.yml" "$tmp/repo/.github/workflows/deploy.yml"
+cp "$tmp/tools/run-tier.sh" "$tmp/repo/tools/run-tier.sh"
+cp "$tmp/tests/live-probe.sh" "$tmp/repo/tests/live-probe.sh"
+ln -s "$tmp/outside.sh" "$tmp/repo/tools/escape.sh"
 
-cat >"$tmp/.forge/release.json" <<'EOF'
+expect_fail "missing release.json" "missing release file"
+
+printf '{bad json\n' >"$tmp/repo/.forge/release.json"
+expect_fail "invalid JSON" "invalid JSON"
+
+cat >"$tmp/valid.json" <<'EOF'
 {
   "unit": "website",
+  "maturity": "mature",
   "kind": "website",
   "audience": "public",
+  "cadence": "on_operator_go",
+  "dark_only_confirm": false,
   "refs": ["main"],
   "keep_paths": [],
   "release": {
+    "hold_key": "push:interstellar-website",
     "steps": [
       { "id": "gate", "script": "tools/run-tier.sh", "command": "bash tools/run-tier.sh T1" },
       { "id": "mirror", "workflow": ".forgejo/workflows/release.yml" },
@@ -68,43 +88,44 @@ cat >"$tmp/.forge/release.json" <<'EOF'
 }
 EOF
 
-node "$CHECK" --root "$tmp"
+cp "$tmp/valid.json" "$tmp/repo/.forge/release.json"
+node "$CHECK" --root "$tmp/repo"
 
-sed 's/"keep_paths": \[\]/"keep_paths": ["migrations\/**"]/' "$tmp/.forge/release.json" >"$tmp/.forge/release.json.next"
-mv "$tmp/.forge/release.json.next" "$tmp/.forge/release.json"
-if node "$CHECK" --root "$tmp" >/dev/null 2>&1; then
-  echo "FAIL: expected keep_paths without additive_check to fail" >&2
-  exit 1
-fi
+mutate() {
+  local expr="$1"
+  node -e '
+    const fs = require("node:fs");
+    const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+    new Function("data", process.argv[2])(data);
+    fs.writeFileSync(process.argv[3], JSON.stringify(data, null, 2));
+  ' "$tmp/valid.json" "$expr" "$tmp/repo/.forge/release.json"
+}
 
-sed 's/"keep_paths": \["migrations\/\*\*"\]/"keep_paths": []/' "$tmp/.forge/release.json" >"$tmp/.forge/release.json.next"
-mv "$tmp/.forge/release.json.next" "$tmp/.forge/release.json"
+mutate 'data.keep_paths = ["migrations/**"];'
+expect_fail "keep_paths without additive_check" "keep_paths requires a non-empty additive_check"
 
-sed 's/"budget_minutes": 30/"budget_minutes": 45/' "$tmp/.forge/release.json" >"$tmp/.forge/release.json.next"
-mv "$tmp/.forge/release.json.next" "$tmp/.forge/release.json"
-if node "$CHECK" --root "$tmp" >/dev/null 2>&1; then
-  echo "FAIL: expected urgent budget over 30 minutes to fail" >&2
-  exit 1
-fi
+mutate 'data.keep_paths = ["/abs/path"]; data.additive_check = "true";'
+expect_fail "absolute keep_paths entry" "keep_paths[0] must be a safe repo-relative path"
 
-sed 's/"budget_minutes": 45/"budget_minutes": 30/' "$tmp/.forge/release.json" >"$tmp/.forge/release.json.next"
-mv "$tmp/.forge/release.json.next" "$tmp/.forge/release.json"
+mutate 'data.urgent.budget_minutes = 45;'
+expect_fail "urgent budget over 30m" "urgent.budget_minutes"
 
-sed 's|"tests/live-probe.sh"|"tests/missing-probe.sh"|' "$tmp/.forge/release.json" >"$tmp/.forge/release.json.next"
-mv "$tmp/.forge/release.json.next" "$tmp/.forge/release.json"
-if node "$CHECK" --root "$tmp" >/dev/null 2>&1; then
-  echo "FAIL: expected missing verify script to fail" >&2
-  exit 1
-fi
+mutate 'data.verify.script = "tests/missing-probe.sh";'
+expect_fail "missing verify script" "does not exist: tests/missing-probe.sh"
 
-sed 's|"tests/missing-probe.sh"|"tests/live-probe.sh"|' "$tmp/.forge/release.json" >"$tmp/.forge/release.json.next"
-mv "$tmp/.forge/release.json.next" "$tmp/.forge/release.json"
+mutate 'data.verify.script = "tools/escape.sh";'
+expect_fail "symlink escaping repo root" "resolves outside repository root"
 
-sed 's/"refs": \["main"\]/"refs": ["release\/*"]/' "$tmp/.forge/release.json" >"$tmp/.forge/release.json.next"
-mv "$tmp/.forge/release.json.next" "$tmp/.forge/release.json"
-if node "$CHECK" --root "$tmp" >/dev/null 2>&1; then
-  echo "FAIL: expected non-main release refs to fail" >&2
-  exit 1
-fi
+mutate 'data.refs = ["release/*"];'
+expect_fail "non-main release ref" 'refs must be ["main"] only'
+
+mutate 'data.kind = "web";'
+expect_fail "invalid release kind" 'kind must be "website"'
+
+mutate 'delete data.revert.steps[0].command;'
+expect_fail "revert step without action" "revert.steps[0] must declare command, script, or workflow"
+
+mutate 'data.production_systems[0].confirm = "none";'
+expect_fail "non-operator production confirm" 'production_systems[0].confirm must be "operator"'
 
 echo "release-config smoke OK"

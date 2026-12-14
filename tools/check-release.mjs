@@ -26,6 +26,11 @@ function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+function isContained(parentDir, candidatePath) {
+  const rel = path.relative(parentDir, candidatePath);
+  return rel !== '' && rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
+}
+
 function checkLocalFile(root, relPath, label, errors) {
   if (!isNonEmptyString(relPath)) {
     errors.push(`${label} must be a non-empty relative path`);
@@ -35,16 +40,46 @@ function checkLocalFile(root, relPath, label, errors) {
     errors.push(`${label} must be repo-relative: ${relPath}`);
     return;
   }
-  const resolvedRoot = path.resolve(root);
-  const resolved = path.resolve(resolvedRoot, relPath);
-  const relative = path.relative(resolvedRoot, resolved);
-  if (relative.startsWith('..') || path.isAbsolute(relative)) {
+  const realRoot = fs.realpathSync(root);
+  const resolved = path.resolve(realRoot, relPath);
+  if (!isContained(realRoot, resolved)) {
     errors.push(`${label} escapes repository root: ${relPath}`);
     return;
   }
-  if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+  if (!fs.existsSync(resolved)) {
     errors.push(`${label} does not exist: ${relPath}`);
+    return;
   }
+  const realTarget = fs.realpathSync(resolved);
+  if (!isContained(realRoot, realTarget)) {
+    errors.push(`${label} resolves outside repository root: ${relPath}`);
+    return;
+  }
+  if (!fs.statSync(realTarget).isFile()) {
+    errors.push(`${label} is not a file: ${relPath}`);
+  }
+}
+
+function validateSteps(root, steps, label, errors) {
+  steps.forEach((step, idx) => {
+    if (!step || typeof step !== 'object' || !isNonEmptyString(step.id)) {
+      errors.push(`${label}[${idx}] must be an object with non-empty id`);
+      return;
+    }
+    const hasAction = 'command' in step || 'script' in step || 'workflow' in step;
+    if (!hasAction) {
+      errors.push(`${label}[${idx}] must declare command, script, or workflow`);
+    }
+    if ('command' in step && !isNonEmptyString(step.command)) {
+      errors.push(`${label}[${idx}].command must be a non-empty string`);
+    }
+    if ('script' in step) {
+      checkLocalFile(root, step.script, `${label}[${idx}].script`, errors);
+    }
+    if ('workflow' in step) {
+      checkLocalFile(root, step.workflow, `${label}[${idx}].workflow`, errors);
+    }
+  });
 }
 
 function validateReleaseConfig(root) {
@@ -66,24 +101,39 @@ function validateReleaseConfig(root) {
 
   const errors = [];
 
-  for (const field of ['unit', 'kind', 'audience']) {
+  for (const field of ['unit', 'audience', 'cadence']) {
     if (!isNonEmptyString(data[field])) {
       errors.push(`missing or empty string field: ${field}`);
     }
   }
 
-  if (!Array.isArray(data.refs) || data.refs.length === 0) {
-    errors.push('refs must be a non-empty array');
-  } else if (data.refs.some((ref) => !isNonEmptyString(ref))) {
-    errors.push('refs entries must be non-empty strings');
-  } else if (data.kind === 'website' && (data.refs.length !== 1 || data.refs[0] !== 'main')) {
-    errors.push('website releases must declare refs as ["main"] only');
+  if (data.kind !== 'website') {
+    errors.push('kind must be "website"');
+  }
+
+  if (data.maturity !== 'mature' && data.maturity !== 'early') {
+    errors.push('maturity must be "mature" or "early"');
+  }
+
+  if (typeof data.dark_only_confirm !== 'boolean') {
+    errors.push('dark_only_confirm must be a boolean');
+  }
+
+  if (!Array.isArray(data.refs) || data.refs.length !== 1 || data.refs[0] !== 'main') {
+    errors.push('refs must be ["main"] only');
   }
 
   if (!Array.isArray(data.keep_paths)) {
     errors.push('keep_paths must be an array');
-  } else if (data.keep_paths.length > 0 && !isNonEmptyString(data.additive_check)) {
-    errors.push('keep_paths requires a non-empty additive_check');
+  } else {
+    data.keep_paths.forEach((entry, idx) => {
+      if (!isNonEmptyString(entry) || path.isAbsolute(entry) || entry.split('/').includes('..')) {
+        errors.push(`keep_paths[${idx}] must be a safe repo-relative path`);
+      }
+    });
+    if (data.keep_paths.length > 0 && !isNonEmptyString(data.additive_check)) {
+      errors.push('keep_paths requires a non-empty additive_check');
+    }
   }
 
   if (
@@ -94,18 +144,10 @@ function validateReleaseConfig(root) {
   ) {
     errors.push('release.steps must be a non-empty array');
   } else {
-    data.release.steps.forEach((step, idx) => {
-      if (!step || typeof step !== 'object' || !isNonEmptyString(step.id)) {
-        errors.push(`release.steps[${idx}] must be an object with non-empty id`);
-        return;
-      }
-      if ('script' in step) {
-        checkLocalFile(root, step.script, `release.steps[${idx}].script`, errors);
-      }
-      if ('workflow' in step) {
-        checkLocalFile(root, step.workflow, `release.steps[${idx}].workflow`, errors);
-      }
-    });
+    if (!isNonEmptyString(data.release.hold_key)) {
+      errors.push('release.hold_key must be a non-empty string');
+    }
+    validateSteps(root, data.release.steps, 'release.steps', errors);
   }
 
   if (!data.verify || typeof data.verify !== 'object') {
@@ -131,18 +173,7 @@ function validateReleaseConfig(root) {
   ) {
     errors.push('revert section requires strategy and non-empty steps');
   } else {
-    data.revert.steps.forEach((step, idx) => {
-      if (!step || typeof step !== 'object' || !isNonEmptyString(step.id)) {
-        errors.push(`revert.steps[${idx}] must be an object with non-empty id`);
-        return;
-      }
-      if ('script' in step) {
-        checkLocalFile(root, step.script, `revert.steps[${idx}].script`, errors);
-      }
-      if ('workflow' in step) {
-        checkLocalFile(root, step.workflow, `revert.steps[${idx}].workflow`, errors);
-      }
-    });
+    validateSteps(root, data.revert.steps, 'revert.steps', errors);
   }
 
   if (!data.urgent || typeof data.urgent !== 'object') {
@@ -171,14 +202,12 @@ function validateReleaseConfig(root) {
     errors.push('production_systems must be a non-empty array');
   } else {
     data.production_systems.forEach((sys, idx) => {
-      if (
-        !sys ||
-        typeof sys !== 'object' ||
-        !isNonEmptyString(sys.id) ||
-        !isNonEmptyString(sys.confirm)
-      ) {
-        errors.push(`production_systems[${idx}] must declare id and confirm`);
+      if (!sys || typeof sys !== 'object' || !isNonEmptyString(sys.id)) {
+        errors.push(`production_systems[${idx}] must declare id`);
         return;
+      }
+      if (sys.confirm !== 'operator') {
+        errors.push(`production_systems[${idx}].confirm must be "operator"`);
       }
       if ('workflow' in sys) {
         checkLocalFile(root, sys.workflow, `production_systems[${idx}].workflow`, errors);
