@@ -6,7 +6,7 @@
 
 - Filter drafts only with `isVisible` (`src/lib/content-guards.ts`); nothing re-implements the `status === 'draft'` check.
 - Guard every collection read with `assertNonEmpty` (`src/lib/content-guards.ts`); content-schema and loader errors throw loudly naming the offending file/path.
-- Keep the site and base path only in `astro.config.mjs`; pages read the normalized base helper (`src/lib/base.ts` once landed in `found-code/homes-others`).
+- Keep the site and base path only in `astro.config.mjs`; pages read the normalized base helper (`src/lib/base.ts`).
 - A deployed page's URL is permanent (D-66): a rename or takedown adds the old base-free path to `SLUG_REDIRECTS` in `astro.config.mjs` in the same commit, with destinations composed from `NORMALIZED_BASE`.
 - Define collections in `src/content.config.ts`.
 - Site-wide constants live in `src/lib/site.mjs`.
@@ -18,13 +18,13 @@
 
 ## Shared Homes
 
-- `src/lib/` (`content-guards.ts`, `site.mjs`, and planned `src/lib/base.ts` in `found-code/homes-others`, Point 22).
+- `src/lib/` (`base.ts`, `content-guards.ts`, `site.mjs`).
 - `src/components/`, `src/layouts/BaseLayout.astro`.
 - `tests/helpers/` (`build.sh`, `content-expectations.mjs`).
 
 ## Do Not Copy
 
-- Inline `rawBase` normalization over `import.meta.env.BASE_URL` (`src/pages/index.astro`, `src/layouts/BaseLayout.astro`) — use `src/lib/base.ts` once landed.
+- Inline `rawBase` normalization over `import.meta.env.BASE_URL` (`src/layouts/BaseLayout.astro`) — use `src/lib/base.ts`.
 - Inline `status === 'draft'` or `status !== 'draft'` checks — use `isVisible` (`src/lib/content-guards.ts`).
 - Hardcoded `/interstellar-website` paths outside `astro.config.mjs`.
 - Re-deriving `SITE=` and `BASE=` with `grep -oP` across smoke scripts (`tests/site.smoke.sh`) — share via `tests/helpers/build.sh`.
