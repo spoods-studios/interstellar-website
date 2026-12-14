@@ -15,6 +15,7 @@ case "$tier" in
     exec bash "$repo_root/tests/changed.sh" "$@"
     ;;
   T1)
+    node "$repo_root/tools/check-conventions.mjs" --root "$repo_root"
     if [ $# -gt 0 ]; then
       bash "$repo_root/tools/check-format.sh" "$@"
       bash "$repo_root/tools/check-lint.sh" "$@"

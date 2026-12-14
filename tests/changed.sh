@@ -3,6 +3,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+node tools/check-conventions.mjs --root .
+
 scripts=()
 for f in "$@"; do
   name=${f##*/}
@@ -11,6 +13,8 @@ for f in "$@"; do
       exec bash tests/run-all.sh ;;
     .prettierrc.json | .prettierignore | eslint.config.mjs | knip.json | .git-blame-ignore-revs | tools/check-format.sh | tools/check-lint.sh | tools/check-unused.sh | tools/run-tier.sh)
       scripts+=(tests/kit-web.smoke.sh) ;;
+    tools/check-conventions.mjs | .forge/conventions-baseline.json | .forge/CONVENTIONS.md)
+      scripts+=(tests/conventions.smoke.sh) ;;
     tests/*.smoke.sh | tests/lib.smoke.mjs)
       [ ! -e "$f" ] || scripts+=("$f") ;;
     src/* | devlog/* | roadmap/* | pages/* | public/* | assets/*)
