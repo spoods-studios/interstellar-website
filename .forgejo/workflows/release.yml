@@ -38,30 +38,16 @@
 # that is all. An earlier revision of this header said "there is no build system here". That
 # was false, and it was load-bearing -- it read as the justification for not running one.
 #
-# THE BUILD AND TEST SUITE NOW RUN IN CI, BUT NOT IN THIS FILE. `.forgejo/workflows/test.yml`
-# is a SEPARATE validation workflow, deliberately NOT in the mirror job's `needs:`. On every
-# branch push and every pull_request it runs `npm ci --ignore-scripts` then `npm test` (which
-# builds the site as part of the suite) in a digest-pinned `docker.io/library/node:22-bookworm`
-# job container on `linux-engine`. The container is there because the label's own C++/Vulkan
-# toolchain image ships Node v20.19.2 and NO npm, while `astro@7.0.9` declares
-# `engines.node >= 22.12.0`. It reports red without withholding the publication the
-# `site-push-mirror` exception exists to guarantee; putting the build in `verify` instead would
-# convert an accepted operator policy into a blocking gate, which is a different decision from
-# the one this file records.
+# NO PER-PUSH FORGEJO TEST WORKFLOW (Point 10). The former `.forgejo/workflows/test.yml` was
+# removed because Forge runs `tools/run-tier.sh T1` locally before landing on `main`. This file
+# keeps only tag checks and the GitHub mirror.
 #
 # THE BLOCKING GATE LIVES ON GITHUB. This is the one repository of the twelve that mirrors EVERY
 # push to `main` (the `site-push-mirror` exception, argued at the trigger below), and GitHub's
 # `.github/workflows/deploy.yml` publishes GitHub Pages on every such push with no path filter.
-# That workflow now has a `test` job that `build` needs, so a commit that does not compile under
+# That workflow has a `test` job that `build` needs, so a commit that does not compile under
 # Astro, or that compiles but fails `tests/run-all.sh`, still reaches github.com through this
 # mirror but stops the GitHub Pages deploy before anything publishes.
-#
-# THE RESIDUAL GAP IS ACCEPTED RISK, RECORDED RATHER THAN PAPERED OVER. test.yml references no
-# secrets, but that is a property of the file, not of the run. Forgejo 15.0.7 hands the
-# organisation-level `MIRROR_GITHUB_PAT` to same-repo push and pull_request workflows, so anyone
-# with push access could push a branch whose workflow reads it, on the same runner the mirror
-# uses. That is acceptable only while the operator is the instance's only writer; a second
-# writer turns it into a credential exposure this file cannot prevent.
 #
 # `interstellar-engine` is the one repository of the twelve whose verify job runs a real build
 # and test suite.

@@ -48,4 +48,4 @@ Tests that bind ports add `FORGE_PORT_OFFSET` to their base port and tests that 
 
 - `.github/workflows/deploy.yml`: `test` job, then `build` job (`withastro/action`), then `deploy` to GitHub Pages, then a `smoke` job that runs `tests/live-probe.sh` against the live `page_url`, on every push to `main`.
 - The GitHub `test` job in `deploy.yml` runs `npm ci --ignore-scripts` then `npm test` (`tests/lib.smoke.mjs` plus every `tests/*.smoke.sh`) before `build`; `build` needs it, so a failing suite skips build, deploy and smoke.
-- `.forgejo/workflows/test.yml`: on branch push and `pull_request`, runs `npm ci --ignore-scripts` then `npm test` (`GITHUB_SHA` unset) in a pinned `node:22-bookworm` container on the `linux-engine` runner; it uses no secrets, only reports, and is not in `release.yml`'s mirror `needs:`.
+- Forgejo CI runs no per-push test workflow (Point 10): local forge T1/T2 runs (`tools/run-tier.sh`) are the test evidence; `.forgejo/workflows/release.yml` keeps only tag checks and the GitHub mirror.
