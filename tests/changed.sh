@@ -15,6 +15,8 @@ for f in "$@"; do
       scripts+=(tests/kit-web.smoke.sh) ;;
     tools/check-conventions.mjs | .forge/conventions-baseline.json | .forge/CONVENTIONS.md)
       scripts+=(tests/conventions.smoke.sh) ;;
+    tools/check-release.mjs | .forge/release.json)
+      scripts+=(tests/release-config.smoke.sh) ;;
     tests/*.smoke.sh | tests/lib.smoke.mjs)
       [ ! -e "$f" ] || scripts+=("$f") ;;
     src/* | devlog/* | roadmap/* | pages/* | public/* | assets/*)
