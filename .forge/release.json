@@ -1,0 +1,85 @@
+{
+  "unit": "website",
+  "maturity": "mature",
+  "kind": "website",
+  "audience": "public",
+  "cadence": "on_operator_go",
+  "dark_only_confirm": false,
+  "refs": ["main"],
+  "keep_paths": [],
+  "release": {
+    "hold_key": "push:interstellar-website",
+    "steps": [
+      {
+        "id": "t1-gate",
+        "runner": "local",
+        "script": "tools/run-tier.sh",
+        "command": "bash tools/run-tier.sh T1"
+      },
+      {
+        "id": "forgejo-mirror",
+        "runner": "forgejo",
+        "workflow": ".forgejo/workflows/release.yml",
+        "note": "Runs after operator releases push:interstellar-website on main; verifies ancestry and mirrors main to GitHub."
+      },
+      {
+        "id": "pages-deploy",
+        "runner": "github",
+        "workflow": ".github/workflows/deploy.yml",
+        "jobs": ["test", "build", "deploy"]
+      }
+    ]
+  },
+  "verify": {
+    "runner": "github",
+    "workflow": ".github/workflows/deploy.yml",
+    "job": "smoke",
+    "script": "tests/live-probe.sh",
+    "command": "bash tests/live-probe.sh \"$PAGE_URL\" \"$SHA\""
+  },
+  "revert": {
+    "strategy": "git-revert-main",
+    "steps": [
+      {
+        "id": "revert-commit",
+        "command": "git revert <commit>"
+      },
+      {
+        "id": "t1-gate",
+        "script": "tools/run-tier.sh",
+        "command": "bash tools/run-tier.sh T1"
+      },
+      {
+        "id": "re-release",
+        "workflow": ".forgejo/workflows/release.yml",
+        "note": "Land the revert commit on main and release through the normal mirror and deploy path."
+      }
+    ]
+  },
+  "urgent": {
+    "check_set": "normal-gate",
+    "script": "tools/run-tier.sh",
+    "check_command": "bash tools/run-tier.sh T1",
+    "budget_minutes": 30,
+    "remedy": "revert"
+  },
+  "production_systems": [
+    {
+      "id": "github-pages",
+      "workflow": ".github/workflows/deploy.yml",
+      "confirm": "operator",
+      "scope": "Live public site deployment and Pages environment settings."
+    },
+    {
+      "id": "github-mirror",
+      "workflow": ".forgejo/workflows/release.yml",
+      "confirm": "operator",
+      "scope": "Forgejo-to-GitHub mirror settings and MIRROR_GITHUB_PAT credential."
+    },
+    {
+      "id": "domain-settings",
+      "confirm": "operator",
+      "scope": "Public DNS and custom domain configuration."
+    }
+  ]
+}

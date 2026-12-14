@@ -28,6 +28,7 @@ Tests that bind ports add `FORGE_PORT_OFFSET` to their base port and tests that 
 - `tests/changed.sh`: maps changed paths to scripts: a changed script runs itself, a changed `src/lib` helper runs `lib.smoke.mjs`, and changed site source or content runs `site.smoke.sh` plus scripts naming the file's stem.
 - Build config, lockfiles, `tests/helpers/` and the runners run the full suite; paths outside the site run nothing.
 - `tests/live-probe.sh`: probes the deployed GitHub Pages site after deploy, not run locally as part of `npm test`.
+- `tests/release-config.smoke.sh`: validates `.forge/release.json` via `tools/check-release.mjs` and checks negative schema cases in a scratch directory.
 - `tests/hardening.smoke.sh` builds its schema, `GITHUB_SHA` and `GOATCOUNTER_CODE` fixtures in scratch copies.
 
 ## Commands
