@@ -37,3 +37,6 @@ Current goals live in the workspace `../.forge/tracks/`.
 ## Out of scope
 
 - Site build-out before Era 2.
+
+## Maturity
+- Maturity: mvp
