@@ -39,6 +39,11 @@ for DOC in eula privacy; do
     echo "LEGAL FAIL: $PAGE touches a cookie"
     exit 1
   fi
+  CRUMBS_HTML=$(tr '\n' ' ' < "$PAGE" | grep -oP '<nav class="breadcrumbs"[^>]*>.*?</nav>' || true)
+  if grep -qF "href=\"${NORMALIZED_BASE}legal/$DOC/\"" <<<"$CRUMBS_HTML"; then
+    echo "LEGAL FAIL: $PAGE breadcrumb self-links to ${NORMALIZED_BASE}legal/$DOC/"
+    exit 1
+  fi
 done
 echo "Legal pages OK"
 

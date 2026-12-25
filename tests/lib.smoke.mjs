@@ -16,6 +16,7 @@ import { firstProseBlock, stripInline, truncate, describeBody } from '../src/lib
 import { codePointCount, buildPayload, retryMinutes, sendReport } from '../src/lib/feedback.ts';
 import { assertFeedbackConfigured, assertNewsletterConfigured } from '../src/lib/site.mjs';
 import { base, normalizeBase } from '../src/lib/base.ts';
+import { splitFirstH1 } from '../src/lib/split-first-h1.ts';
 
 console.log('== milestone-key ==');
 assert.equal(normalizeMilestone('M0.1'), 'm0.1');
@@ -248,5 +249,17 @@ assert.equal(normalizeBase(''), '/');
 assert.equal(normalizeBase(undefined), '/');
 assert.equal(base, '/');
 console.log('base OK');
+
+console.log('== split-first-h1 ==');
+assert.deepEqual(splitFirstH1('\n  <h1 id="m12">Roadmap Detail — M1.2</h1>\n<p>Body</p>'), {
+  headingHtml: '<h1 id="m12">Roadmap Detail — M1.2</h1>',
+  restHtml: '\n<p>Body</p>',
+});
+assert.deepEqual(splitFirstH1('<p>Intro</p><h1>Later</h1>'), {
+  headingHtml: null,
+  restHtml: '<p>Intro</p><h1>Later</h1>',
+});
+assert.deepEqual(splitFirstH1(''), { headingHtml: null, restHtml: '' });
+console.log('split-first-h1 OK');
 
 console.log('ALL CHECKS PASSED');
