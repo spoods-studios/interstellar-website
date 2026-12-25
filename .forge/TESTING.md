@@ -20,7 +20,7 @@ Tests that bind ports add `FORGE_PORT_OFFSET` to their base port and tests that 
 - `newsletter.smoke.sh` with an empty URL checks the Discord fallback replaces every form.
 - `lib.smoke.mjs` covers `src/lib/feedback.ts` (payload building, code-point cap, `Retry-After` minutes, response-to-state mapping), `assertFeedbackConfigured` and `assertNewsletterConfigured`.
 - `site.smoke.sh` allows only the GoatCounter tag and same-origin hashed modules as scripts.
-- `legal.smoke.sh` checks each legal page shows its version and date, is in the sitemap and sets no cookie.
+- `legal.smoke.sh` checks each legal page shows its version and date, is in the sitemap, sets no cookie and has no self-linking breadcrumb.
   It also checks every footer links both pages and a missing `version` or `effective` fails the build naming the file.
 - `media.smoke.sh` pins media size caps; `takedown.smoke.sh` checks the root redirects in the built stubs and the absent feed.
 - `tests/run-all.sh`: runs `node tests/lib.smoke.mjs` then every `tests/*.smoke.sh` in sorted order; adding a new smoke script needs no harness edit.
@@ -28,6 +28,8 @@ Tests that bind ports add `FORGE_PORT_OFFSET` to their base port and tests that 
 - `tests/changed.sh`: maps changed paths to scripts: a changed script runs itself, a changed `src/lib` helper runs `lib.smoke.mjs`, and changed site source or content runs `site.smoke.sh` plus scripts naming the file's stem.
 - Build config, lockfiles, `tests/helpers/` and the runners run the full suite; paths outside the site run nothing.
 - `tests/live-probe.sh`: probes the deployed GitHub Pages site after deploy, not run locally as part of `npm test`.
+- `VISITOR.md`: manual visitor-agent trips against a local preview, run before major site changes or public releases; it complements the smoke scripts and `live-probe.sh`.
+  `RUNBOOK.md` ("Visit it like a person") holds the procedure.
 - `tests/release-config.smoke.sh`: validates `.forge/release.json` via `tools/check-release.mjs` and checks negative schema cases in a scratch directory.
 - `tests/hardening.smoke.sh` builds its schema, `GITHUB_SHA` and `GOATCOUNTER_CODE` fixtures in scratch copies.
 
