@@ -7,7 +7,7 @@ import TableOfContents from '../components/TableOfContents.astro';
 import type { MarkdownHeading } from '../lib/toc';
 
 export interface LinkRef {
-  href: string;
+  href?: string;
   label: string;
 }
 
@@ -46,18 +46,59 @@ const {
   publishedTime={publishedTime}
 >
   {breadcrumbs && breadcrumbs.length > 0 && (
-    <nav class="breadcrumbs">
-      {breadcrumbs.map((b) => (
-        <a href={b.href}>{b.label}</a>
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      {breadcrumbs.map((b, i) => (
+        <>
+          {i > 0 && (
+            <span class="breadcrumb-sep" aria-hidden="true">
+              /
+            </span>
+          )}
+          {b.href ? (
+            <a href={b.href}>{b.label}</a>
+          ) : (
+            <span class="breadcrumb-label">{b.label}</span>
+          )}
+        </>
       ))}
     </nav>
   )}
   {meta && <p class="meta">{meta}</p>}
   {headings && <TableOfContents headings={headings} />}
   <slot />
-  {backLink && (
+  {backLink && backLink.href && (
     <nav class="post-nav">
       <a href={backLink.href}>{backLink.label}</a>
     </nav>
   )}
 </BaseLayout>
+
+<style is:global>
+  main.page > blockquote,
+  main.page .legal > blockquote:not(:is(h1, .toc) + blockquote) {
+    margin: 0 0 24px;
+    padding: 2px 0 2px 16px;
+    border-left: 2px solid var(--line, var(--ink-soft, currentColor));
+    color: var(--paper-soft, var(--ink-soft, inherit));
+    max-width: 65ch;
+  }
+
+  main.page > blockquote p:last-child,
+  main.page .legal > blockquote:not(:is(h1, .toc) + blockquote) p:last-child {
+    margin-bottom: 0;
+  }
+
+  main.page > ul,
+  main.page > ol {
+    max-width: 65ch;
+  }
+
+  nav.breadcrumbs {
+    gap: 8px 0.6rem;
+  }
+
+  nav.breadcrumbs .breadcrumb-sep,
+  nav.breadcrumbs .breadcrumb-label {
+    color: var(--paper-soft, var(--ink-soft, inherit));
+  }
+</style>

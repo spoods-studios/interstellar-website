@@ -10,7 +10,9 @@ import { assertNonEmpty, isVisible } from '../../lib/content-guards';
 import { describeBody } from '../../lib/describe-entry';
 import { titleFromH1 } from '../../lib/title-from-h1';
 import { normalizeMilestone } from '../../lib/milestone-key';
+import { splitFirstH1 } from '../../lib/split-first-h1';
 import PostLayout from '../../layouts/PostLayout.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
 
 export async function getStaticPaths() {
   const allEntries = assertNonEmpty(await getCollection('roadmap'), 'roadmap');
@@ -24,6 +26,9 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
+// roadmap/*.md holds text-only milestone ledgers with no local images;
+// splitting rendered.html lets <h1> precede <TableOfContents> in DOM order.
+const { headingHtml, restHtml } = splitFirstH1(entry.rendered?.html ?? '');
 
 const title = titleFromH1(entry.body, entry.id);
 const milestoneKey = normalizeMilestone(entry.id);
@@ -45,10 +50,18 @@ const description = describeBody(entry.body, entry.id);
 <PostLayout
   title={title}
   meta={meta}
-  headings={headings}
+  headings={headingHtml ? undefined : headings}
   backLink={backLink}
   description={description}
   ogType="article"
 >
-  <Content />
+  {headingHtml ? (
+    <>
+      <Fragment set:html={headingHtml} />
+      <TableOfContents headings={headings} />
+      <Fragment set:html={restHtml} />
+    </>
+  ) : (
+    <Content />
+  )}
 </PostLayout>
