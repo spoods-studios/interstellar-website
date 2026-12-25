@@ -9,8 +9,8 @@ Tests that bind ports add `FORGE_PORT_OFFSET` to their base port and tests that 
 - `tests/lib.smoke.mjs`: committed assertion script for pure `src/lib/*.ts` helpers, run directly with `node`.
 - `tests/*.smoke.sh`: shell smoke scripts asserting against `dist/`, one per area (build, media, showcase, sitemap, takedown).
   They source `tests/helpers/build.sh`: `build_site` builds `dist/` once per `tests/run-all.sh` run (a script run alone builds it itself), and every other build runs in a scratch copy of the site under `mktemp -d`, so no test edits a tracked file.
-  `showcase.smoke.sh` checks the single JS module on `dist/index.html`, the reduced-motion gate and the `<video>` attributes.
-- `src/lib/site.mjs` reads `DISCORD_INVITE_URL`, `GOATCOUNTER_CODE`, `FEEDBACK_URL` and `NEWSLETTER_URL` from the environment before its committed values; the fixture builds set them there.
+  `showcase.smoke.sh` checks the dots' scroll and slow-machine rules, the start page with the models, with a turning model, with the empty frame and with a capture, its links and its byte budgets.
+- `src/lib/site.mjs` reads `DISCORD_INVITE_URL`, `GOATCOUNTER_CODE`, `CAPTURE_FRAME`, `FEEDBACK_URL` and `NEWSLETTER_URL` from the environment before its committed values; the fixture builds set them there.
 - `feedback.smoke.sh` builds twice with `FEEDBACK_URL` set.
   A fixture https URL checks the form, honeypot, noscript fallback, no cookies, no Worker host in built JS and the nav link on every page.
   An empty URL checks the Discord fallback replaces the form.

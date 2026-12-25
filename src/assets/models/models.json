@@ -1,0 +1,20 @@
+[
+  {
+    "name": "capsule",
+    "label": "Crew capsule",
+    "alt": "Cone-shaped crew capsule with a polished metal hull, an open docking tunnel and a brown heat shield",
+    "clip": false
+  },
+  {
+    "name": "lander",
+    "label": "Moon lander",
+    "alt": "Moon lander cabin seen from the front, with two triangular windows, a square hatch and gold foil",
+    "clip": false
+  },
+  {
+    "name": "wheel",
+    "label": "Rover wheel",
+    "alt": "Rover wheel with a tire woven out of wire and a flat metal hub",
+    "clip": false
+  }
+]

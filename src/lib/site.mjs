@@ -21,14 +21,10 @@ export const INVITE_PLACEHOLDER = 'https://discord.gg/REPLACE_ME';
 
 export const SITE_NAME = 'Interstellar Engine';
 
-// D-16, developer-approved verbatim including the terminal period.
-export const SITE_TAGLINE = 'A space engine built from scratch on real n-body physics.';
+export const SITE_TAGLINE = 'A free, realistic spaceflight game.';
 
 export const FEED_TITLE = 'Interstellar Engine — Devblog';
 
-// Deliberately a literal, not composed from SITE_TAGLINE: both are
-// developer-approved copy with different capitalization, and deriving one
-// from the other would silently rewrite approved wording on the next edit.
 export const FEED_DESCRIPTION =
   'Milestone announcements from Interstellar Engine — a space engine built from scratch on real n-body physics.';
 
@@ -41,7 +37,7 @@ export const OG_DEFAULT = {
   file: 'og-default.png',
   width: 1200,
   height: 630,
-  alt: 'Interstellar Engine — a space engine built from scratch on real n-body physics.',
+  alt: 'Setare Aerospace, a free, realistic spaceflight game: a spinning star drawn in dots.',
 };
 
 // D-60: the GoatCounter site code, unset until the developer signs up
@@ -82,6 +78,9 @@ export function assertGoatcounterConfigured() {
   }
   return code;
 }
+
+// Shows a frame for a picture of the running game in place of the models on the start page.
+export const CAPTURE_FRAME = (process.env.CAPTURE_FRAME ?? 'off') === 'on';
 
 export const FEEDBACK_URL = process.env.FEEDBACK_URL ?? '';
 

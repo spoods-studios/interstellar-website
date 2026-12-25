@@ -78,12 +78,16 @@ while IFS= read -r f; do
     echo "FAIL: $f nav link of the page being viewed lacks aria-current=\"page\""
     SHELL_FAIL=1
   fi
-  for want in "href=\"${INVITE}\"" 'target="_blank"' 'rel="noopener noreferrer"' 'Join the Discord</a>'; do
+  for want in "href=\"${INVITE}\"" 'target="_blank"' 'rel="noopener noreferrer"'; do
     if ! grep -qF "$want" <<<"$CTA_LINK"; then
       echo "FAIL: $f Discord CTA lacks $want"
       SHELL_FAIL=1
     fi
   done
+  if ! sed 's/<[^>]*>//g' <<<"$CTA_LINK" | grep -q 'Discord'; then
+    echo "FAIL: $f Discord CTA has no readable text"
+    SHELL_FAIL=1
+  fi
 done < <(find dist -name '*.html')
 [ "$PAGES" -gt 0 ]
 [ "$SHELL_FAIL" -eq 0 ]

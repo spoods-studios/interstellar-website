@@ -47,7 +47,7 @@ integrated knowledge base that teaches real orbital mechanics.
   Studios (the studio).
 - Frame other space games (KSP, KSA) with respect, never comparison marketing
   (D-L).
-- Copy uses the technical devlog voice in the studio `vault/devlog/VOICE.md`.
+- Start page copy is short, plain and written for players.
 
 ## Evidence on Hand
 
@@ -59,6 +59,6 @@ integrated knowledge base that teaches real orbital mechanics.
 
 ## Product Principles
 
-- Show the real thing: every image and clip is engine output.
+- Show the real thing: every image and clip of the game is engine output. The dots on the start page are a drawing and its models are 3D models; the page says so.
 - Honest about state: current build and planned work are labelled as such.
 - Physics credibility first, spectacle in service of it.
