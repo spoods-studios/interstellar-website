@@ -1,6 +1,6 @@
 {
   "unit": "website",
-  "maturity": "mature",
+  "maturity": "mvp",
   "kind": "website",
   "audience": "public",
   "cadence": "on_operator_go",
