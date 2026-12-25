@@ -36,6 +36,7 @@ full game.
   (Tsiolkovsky), RCS, deterministic input, debug HUD; first playable build
   (21 phases)
 - **M1.2 Maneuver Nodes & Trajectory Prediction** ✅ — click-to-place
-  nodes with six draggable handles, a predicted trajectory that replays
-  the flown physics, a mouse-interactive map view, and the craft
-  subcycling that unlocks 1× launches (31 phases)
+  nodes with six draggable handles, a predicted path, a mouse-interactive
+  map view, and the craft subcycling that unlocks 1× launches (31 phases).
+  The predicted path uses the same flight physics as your ship; on long
+  trips it is an estimate.
