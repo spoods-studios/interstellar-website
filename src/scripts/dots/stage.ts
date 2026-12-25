@@ -55,6 +55,7 @@ export async function initDots(stage: HTMLElement): Promise<void> {
   if (!canvas || !sky) throw new Error('dots: the stage has no canvas');
   const sections = [...stage.querySelectorAll<HTMLElement>('[data-shape]')];
   const texts = [...stage.querySelectorAll<HTMLElement>('[data-dim]')];
+  const nav = document.querySelector<HTMLElement>('.over-stage nav');
   if (sections.length !== SHAPES) {
     throw new Error(`dots: ${sections.length} sections for ${SHAPES} shapes`);
   }
@@ -208,15 +209,15 @@ export async function initDots(stage: HTMLElement): Promise<void> {
     const fit = Math.min(a, 1);
     const places = split.matches
       ? [
-          [0, -0.04, fit * 0.98, 0.74],
-          [-a * 0.08, -0.06, fit * 0.6, 0.68],
+          [0, -0.04, fit * 0.9, 0.74],
+          [-fit * 0.2, -0.06, fit * 0.55, 0.68],
           [0, 0, 1, 0.8],
           [a * 0.05, 0, 0.82, 0.72],
-          [0, -0.05, fit * 1.02, 0.6],
+          [0, -0.05, fit * 0.94, 0.6],
         ]
       : [
           [a * 0.37, 0.01, 0.89, 1],
-          [a * 0.315, 0, 0.54, 1],
+          [a * 0.315, 0, Math.min(0.54, a * 0.305), 1],
           [0, 0, 1, 1],
           [a * 0.36, -0.16, 0.94, 1],
           [0, 0.2, Math.min(1.2, a * 0.8), 1],
@@ -236,22 +237,21 @@ export async function initDots(stage: HTMLElement): Promise<void> {
   function readTexts() {
     rects.fill(0);
     let k = 0;
-    if (!split.matches) {
-      const half = height / 2;
-      const top = sky!.getBoundingClientRect().top;
-      for (const el of texts) {
-        const b = el.getBoundingClientRect();
-        if (b.bottom < top || b.top > top + height || k >= RECTS) continue;
-        rects.set(
-          [
-            (b.left + b.width / 2 - width / 2) / half,
-            -(b.top - top + b.height / 2 - half) / half,
-            b.width / 2 / half,
-            b.height / 2 / half,
-          ],
-          4 * k++
-        );
-      }
+    const half = height / 2;
+    const top = sky!.getBoundingClientRect().top;
+    for (const el of split.matches ? [nav] : [nav, ...texts]) {
+      if (!el || k >= RECTS) continue;
+      const b = el.getBoundingClientRect();
+      if (b.bottom < top || b.top > top + height) continue;
+      rects.set(
+        [
+          (b.left + b.width / 2 - width / 2) / half,
+          -(b.top - top + b.height / 2 - half) / half,
+          b.width / 2 / half,
+          b.height / 2 / half,
+        ],
+        4 * k++
+      );
     }
     for (; k < RECTS; k++) rects.set([9, 9, 0, 0], 4 * k);
   }

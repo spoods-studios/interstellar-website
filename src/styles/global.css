@@ -104,6 +104,10 @@ h4 {
   font-weight: 600;
 }
 
+:is(h2, h3, h4)[id] {
+  scroll-margin-top: 96px;
+}
+
 .head {
   position: sticky;
   top: 0;
@@ -130,6 +134,14 @@ h4 {
 
 .head .mark img {
   border-radius: 50%;
+}
+
+.head.over-stage nav {
+  text-shadow: 0 0 0.5em var(--space);
+}
+
+.head.over-stage .cta {
+  text-shadow: none;
 }
 
 .head.over-stage {
@@ -203,6 +215,7 @@ h4 {
 }
 
 .page {
+  overflow-wrap: anywhere;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 24px;
