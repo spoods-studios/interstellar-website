@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Smoke-test harness for the showcase page at the site root (SSC-04, SSC-05):
-# chapter structure, clip markup, still and poster byte caps, capture dates,
-# and the eager and worst-case full-scroll byte budgets (PERF-06, PERF-07).
-# Every budget is a byte count against a clean build's dist/, never wall-clock.
+# Smoke-test harness for the start page: clip playback, the rules that drive the dots, the
+# page's sections and links, the capture frame, and its byte budgets. Every budget is a byte
+# count against a clean build's dist/, never wall-clock.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -91,159 +90,82 @@ const world = ({ reduce = false, saveData = false, count = 4 } = {}) => {
 console.log("clip-play OK");
 ' "$PWD/src/scripts/clip-play.ts"
 
-echo "== Motion module: reduced motion starts nothing and touches no page element =="
-node --import 'data:text/javascript,import { register } from "node:module"; register("data:text/javascript,export async function load(url, context, next) { return url.endsWith(\".css\") ? { format: \"module\", source: \"\", shortCircuit: true } : next(url, context); }");' --input-type=module -e '
+echo "== Dots: each section rests on its own shape, slow machines draw fewer dots =="
+node --input-type=module -e '
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
-const touched = [];
-Object.defineProperty(globalThis, "document", { configurable: true, get: () => { touched.push("document"); return undefined; } });
-const queries = [];
-globalThis.matchMedia = (q) => { queries.push(q); return { matches: true, media: q, addEventListener() { touched.push("listener"); }, removeEventListener() {} }; };
-const { initShowcaseMotion } = await import(pathToFileURL(process.argv[1]).href);
-initShowcaseMotion();
-assert.deepEqual(queries, ["(prefers-reduced-motion: reduce)"]);
-assert.deepEqual(touched, [], "showcase motion touched the page under reduced motion");
-globalThis.matchMedia = (q) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} });
-assert.throws(() => initShowcaseMotion());
-assert.ok(touched.includes("document"), "showcase motion never touched the page without reduced motion");
-console.log("showcase-motion OK");
-' "$PWD/src/scripts/showcase-motion.ts"
+const { shapeFromScroll, createPace } = await import(pathToFileURL(process.argv[1]).href);
+
+const tops = [0, 1350, 3450, 5550, 7650];
+const at = (scroll, rest = 0) => shapeFromScroll(scroll, 1000, tops, rest);
+tops.forEach((top, shape) => assert.equal(at(top), shape));
+assert.equal(at(350), 0, "the first shape left before the next section came into view");
+assert.equal(at(850), 0.5);
+assert.equal(at(1350 - 200, 200), 1, "a shape was not complete where its text comes to rest");
+
+const run = (ms, frames) => {
+  const pace = createPace(17000);
+  for (let i = 0; i < frames; i++) pace.frame(ms);
+  return pace.dots();
+};
+assert.equal(run(16.7, 2000), 17000, "a machine that keeps up lost dots");
+assert.equal(run(500, 2000), 17000, "pauses counted as a slow machine");
+assert.ok(run(40, 100) < 17000, "a slow machine kept every dot");
+assert.ok(run(40, 5000) >= 17000 * 0.45, "a slow machine lost the picture");
+console.log("dots rules OK");
+' "$PWD/src/scripts/dots/rules.ts"
 
 echo "== Clean build =="
 build_site
 
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+
 BASE=$(grep -oP "^const BASE = '\K[^']+" astro.config.mjs)
 NORMALIZED_BASE="${BASE%/}/"
-PAGE=dist/index.html
-test -f "$PAGE"
+INVITE=$(site_value DISCORD_INVITE_URL)
 
-echo "== Perf log reports the home page's eager bytes =="
-PERF_OUT=$(bash tools/perf-log.sh)
-echo "perf log: $PERF_OUT"
-EAGER=$(node -e '
-const rec = JSON.parse(process.argv[1]);
-if (rec.metric !== "home_eager_bytes") throw new Error(`perf log metric is ${rec.metric}, expected home_eager_bytes`);
-if (typeof rec.value !== "number" || !Number.isFinite(rec.value) || rec.value <= 0) throw new Error(`perf log value ${rec.value} is not a positive number`);
-console.log(rec.value);
-' "$PERF_OUT")
-
-echo "== Page structure, clips, stills, dates and budgets =="
+echo "== The page works with the empty frame, without it, and with a capture =="
+build_variant "$T/without" CAPTURE_FRAME=off >/dev/null
+scratch_tree "$T/capture"
+mkdir -p "$T/capture/public/showcase"
+touch "$T/capture/public/showcase/demo.webm" "$T/capture/public/showcase/demo.mp4"
+cp public/og-default.png "$T/capture/src/assets/showcase/demo-poster.png"
+echo '{"demo":{"kind":"clip","captured":"2031-04-05"}}' >"$T/capture/src/assets/showcase/captures.json"
+build_in "$T/capture" CAPTURE_FRAME=on >/dev/null
 node -e '
 const fs = require("fs");
-const [page, base, capturesPath, eagerRaw] = process.argv.slice(1);
-const html = fs.readFileSync(page, "utf8");
-const captures = JSON.parse(fs.readFileSync(capturesPath, "utf8"));
+const [base, invite, scratch] = process.argv.slice(1);
 const fails = [];
-const fail = (m) => fails.push(m);
-
-const attrs = (tag) => {
-  const map = new Map();
-  const body = tag.replace(/^<[a-z]+/i, "").replace(/\/?>$/, "");
-  for (const m of body.matchAll(/([^\s=]+)(?:="([^"]*)")?/g)) map.set(m[1].toLowerCase(), m[2] ?? "");
-  return map;
-};
-const distPath = (url) => {
-  if (!url.startsWith(base)) { fail(`${url} is not under ${base}`); return null; }
-  const p = "dist/" + decodeURI(url.slice(base.length));
-  if (!fs.existsSync(p)) { fail(`${url} does not resolve to ${p}`); return null; }
-  return p;
-};
-const size = (p) => (p ? fs.statSync(p).size : 0);
-const candidates = (srcset) =>
-  (srcset ?? "").split(",").map((c) => c.trim()).filter(Boolean).map((c) => {
-    const [url, descriptor = ""] = c.split(/\s+/);
-    return { url, descriptor };
-  });
-
-const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]*>/g, "").trim());
-if (h1s.length !== 1 || h1s[0] !== "Setare Aerospace") fail(`H1s are ${JSON.stringify(h1s)}, expected exactly ["Setare Aerospace"]`);
-
-const sections = [...html.matchAll(/<section\b[^>]*>[\s\S]*?<\/section>/g)].map((m) => m[0]);
-const next = sections.filter((s) => />Next milestones<\/h2>/.test(s));
-if (next.length !== 1) fail(`found ${next.length} sections headed Next milestones`);
-else if (!next[0].includes(`href="${base}roadmap/"`)) fail(`the Next milestones section has no link to ${base}roadmap/`);
-
-let posterBytes = 0;
-let clipBytes = 0;
-const videos = [...html.matchAll(/<video\b[^>]*>[\s\S]*?<\/video>/g)].map((m) => m[0]);
-if (videos.length < 1 || videos.length > 8) fail(`${videos.length} <video> elements, expected 1 to 8`);
-const clipNames = new Set();
-for (const v of videos) {
-  const a = attrs(v.match(/^<video\b[^>]*>/)[0]);
-  for (const flag of ["muted", "loop", "playsinline", "disableremoteplayback"]) if (!a.has(flag)) fail(`a <video> lacks ${flag}`);
-  for (const banned of ["autoplay", "controls"]) if (a.has(banned)) fail(`a <video> carries ${banned}`);
-  if (a.get("preload") !== "none") fail(`a <video> has preload=${a.get("preload")}`);
-  if (a.get("width") !== "1280" || a.get("height") !== "720") fail(`a <video> is ${a.get("width")}x${a.get("height")}, expected 1280x720`);
-  const poster = a.get("poster") ?? "";
-  if (!poster.endsWith(".webp")) fail(`a <video> poster is "${poster}", expected a webp`);
-  else {
-    const bytes = size(distPath(poster));
-    if (bytes > 80000) fail(`poster ${poster} is ${bytes} bytes, over 80000`);
-    posterBytes += bytes;
-  }
-  const sources = [...v.matchAll(/<source\b[^>]*>/g)].map((m) => attrs(m[0]));
-  const want = [["video/webm", ".webm"], ["video/mp4", ".mp4"]];
-  if (sources.length !== 2) { fail(`a <video> has ${sources.length} <source> elements, expected 2`); continue; }
-  let larger = 0;
-  sources.forEach((s, i) => {
-    const [type, ext] = want[i];
-    const src = s.get("src") ?? "";
-    if (s.get("type") !== type || !src.startsWith(`${base}showcase/`) || !src.endsWith(ext))
-      fail(`<source> ${i + 1} is ${s.get("type")} ${src}, expected ${type} under ${base}showcase/ ending ${ext}`);
-    larger = Math.max(larger, size(distPath(src)));
-    clipNames.add(src.slice(`${base}showcase/`.length).replace(/\.(webm|mp4)$/, ""));
-  });
-  clipBytes += larger;
+const pages = { frame: "dist/index.html", without: `${scratch}/without/dist/index.html`, capture: `${scratch}/capture/dist/index.html` };
+for (const [name, file] of Object.entries(pages)) {
+  const html = fs.readFileSync(file, "utf8");
+  const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1].trim());
+  if (h1s.length !== 1 || h1s[0] !== "Setare Aerospace") fails.push(`${name}: H1s are ${JSON.stringify(h1s)}`);
+  const sections = [...html.matchAll(/<section\b[^>]*data-shape[^>]*>([\s\S]*?)<\/section>/g)];
+  if (sections.length !== 5) fails.push(`${name}: ${sections.length} sections for five shapes`);
+  if (!sections.every((s) => /<h[12]\b/.test(s[1]))) fails.push(`${name}: a shape has no heading beside it`);
+  for (const href of [`${base}roadmap/`, `${base}feedback/`, `${base}newsletter/`, invite])
+    if (!html.includes(`href="${href}"`)) fails.push(`${name}: no link to ${href}`);
+  if (html.includes("class=\"plate empty") !== (name === "frame")) fails.push(`${name}: the empty frame is ${name === "frame" ? "missing" : "there"}`);
+  if (/<video\b/.test(html) !== (name === "capture")) fails.push(`${name}: the clip is ${name === "capture" ? "missing" : "there"}`);
+  if (html.includes("2031-04-05") !== (name === "capture")) fails.push(`${name}: wrong capture date`);
 }
-for (const [name, rec] of Object.entries(captures))
-  if (rec.kind === "clip" && !clipNames.has(name)) fail(`clip ${name} from captures.json is not on the page`);
+for (const f of fails) console.log(`FAIL: ${f}`);
+process.exit(fails.length ? 1 : 0);
+' "$NORMALIZED_BASE" "$INVITE" "$T"
+echo "start page OK"
 
-let lazyStillBytes = 0;
-const pictures = [...html.matchAll(/<picture\b[^>]*>[\s\S]*?<\/picture>/g)].map((m) => m[0]);
-if (pictures.length < 1 || pictures.length > 12) fail(`${pictures.length} <picture> elements, expected 1 to 12`);
-pictures.forEach((pic, index) => {
-  const sources = [...pic.matchAll(/<source\b[^>]*>/g)].map((m) => attrs(m[0]));
-  const img = attrs((pic.match(/<img\b[^>]*>/) ?? [""])[0]);
-  const sets = [
-    ["image/avif", candidates(sources.find((s) => s.get("type") === "image/avif")?.get("srcset")), 150000],
-    ["image/webp", candidates(sources.find((s) => s.get("type") === "image/webp")?.get("srcset")), 150000],
-    ["image/jpeg", candidates(img.get("srcset")), 250000],
-  ];
-  if (!(img.get("src") ?? "").endsWith(".jpg")) fail(`still ${img.get("src")} falls back to a non-jpg`);
-  let largest = size(distPath(img.get("src") ?? ""));
-  for (const [type, list, cap] of sets) {
-    const at1280 = list.find((c) => c.descriptor === "1280w");
-    if (!at1280) { fail(`still ${img.get("src")} has no 1280w ${type} candidate`); continue; }
-    const bytes = size(distPath(at1280.url));
-    if (bytes > cap) fail(`${at1280.url} (${type} 1280w) is ${bytes} bytes, over ${cap}`);
-    for (const c of list) largest = Math.max(largest, size(distPath(c.url)));
-  }
-  const hero = img.get("fetchpriority") === "high";
-  if (index === 0) {
-    if (!hero || img.get("loading") !== "eager") fail("the first still (Fig. 1) is not eager with fetchpriority high");
-  } else {
-    if (hero || img.get("loading") !== "lazy" || img.get("decoding") !== "async") fail(`still ${img.get("src")} is not lazy and async`);
-    lazyStillBytes += largest;
-  }
-});
+echo "== Eager bytes within budget =="
+PERF_OUT=$(bash tools/perf-log.sh)
+echo "perf log: $PERF_OUT"
+node -e '
+const rec = JSON.parse(process.argv[1]);
+if (rec.metric !== "home_eager_bytes" || !(rec.value > 0)) throw new Error("perf log reports no eager bytes");
+if (rec.value > 500000) throw new Error(`eager bytes ${rec.value} exceed 500000`);
+' "$PERF_OUT"
 
-for (const [name, rec] of Object.entries(captures))
-  if (!html.includes(rec.captured)) fail(`the page does not carry ${name}'"'"'s capture date ${rec.captured}`);
-
-const eager = Number(eagerRaw);
-if (!(eager <= 500000)) fail(`eager bytes ${eager} exceed 500000`);
-const worst = eager + lazyStillBytes + posterBytes + clipBytes;
-console.log(`eager=${eager} lazy_stills=${lazyStillBytes} posters=${posterBytes} clips=${clipBytes} worst_case=${worst}`);
-if (worst > 8000000) fail(`worst-case full scroll ${worst} bytes exceeds 8000000`);
-
-if (fails.length) {
-  for (const f of fails) console.log(`FAIL: ${f}`);
-  process.exit(1);
-}
-' "$PAGE" "$NORMALIZED_BASE" src/assets/showcase/captures.json "$EAGER"
-echo "showcase OK"
-
-echo "== Motion module: one hashed script on / beyond those every page carries, none on roadmap or 404, gzip budget, reduced-motion CSS gate =="
+echo "== The dots load on / only, within the gzip budget, and no script calls out =="
 node -e '
 const fs = require("fs");
 const path = require("path");
@@ -290,39 +212,9 @@ if (entry) {
     }
   }
   const gz = [...seen].reduce((sum, f) => sum + execFileSync("gzip", ["-c"], { input: fs.readFileSync(f) }).length, 0);
-  console.log(`animation JS: ${[...seen].join(" ")} gzip=${gz}`);
-  if (gz > 20000) fail(`animation JS is ${gz} bytes gzip, over 20000`);
+  console.log(`page JS: ${[...seen].join(" ")} gzip=${gz}`);
+  if (gz > 20000) fail(`page JS is ${gz} bytes gzip, over 20000`);
 }
-
-const html = fs.readFileSync("dist/index.html", "utf8");
-const css = [
-  ...[...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)].map((m) => {
-    const href = (m[0].match(/href="([^"]+)"/) ?? [])[1] ?? "";
-    if (!href.startsWith(base)) { fail(`stylesheet ${href} is not under ${base}`); return ""; }
-    return fs.readFileSync("dist/" + href.slice(base.length), "utf8");
-  }),
-  ...[...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]),
-].join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
-const rules = [];
-const stack = [];
-let buf = "";
-for (const ch of css) {
-  if (ch === "{") { stack.push(buf.slice(buf.lastIndexOf(";") + 1).trim()); buf = ""; }
-  else if (ch === "}") {
-    const prelude = stack.pop();
-    if (prelude !== undefined && !prelude.startsWith("@")) rules.push({ selector: prelude, body: buf, parents: [...stack] });
-    buf = "";
-  } else buf += ch;
-}
-const gated = (r) => r.parents.some((p) => /^@media\b/.test(p) && /prefers-reduced-motion\s*:\s*no-preference/.test(p));
-const jsScoped = (r) => /\.js(?![\w-])/.test(r.selector);
-const transparent = (r) => /(?:^|;)\s*opacity\s*:\s*0*(?:\.0*)?\s*(?:!important\s*)?(?:;|$)/.test(r.body);
-const moved = (r) => /(?:^|;)\s*(?:transform|translate|rotate|scale|filter)\s*:\s*(?!none\s*(?:!important\s*)?(?:;|$))/.test(r.body);
-if (!/@media[^{]*prefers-reduced-motion\s*:\s*no-preference/.test(css)) fail("the CSS on dist/index.html has no prefers-reduced-motion: no-preference media block");
-const hidden = rules.filter((r) => jsScoped(r) && (transparent(r) || moved(r)));
-if (!hidden.some(gated)) fail("no .js hidden-state rule sits inside the no-preference media block");
-for (const r of hidden) if (!gated(r)) fail(`.js hidden-state rule "${r.selector}" sits outside the no-preference media block`);
-for (const r of rules) if (/\.enter\b/.test(r.selector) && transparent(r) && !jsScoped(r)) fail(`"${r.selector}" hides content without the .js scope`);
 
 const siteHost = new URL(site).host;
 const jsFiles = [];
@@ -348,6 +240,6 @@ if (fails.length) {
   process.exit(1);
 }
 ' "$NORMALIZED_BASE" "$(grep -oP "site:\s*'\K[^']+" astro.config.mjs)"
-echo "motion module OK"
+echo "page script OK"
 
 echo "ALL CHECKS PASSED"

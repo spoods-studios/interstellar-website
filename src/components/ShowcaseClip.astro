@@ -5,12 +5,9 @@ import captures from '../assets/showcase/captures.json';
 
 export interface Props {
   name: string;
-  number: string;
-  caption: string;
-  class?: string;
 }
 
-const { name, number, caption, class: className } = Astro.props;
+const { name } = Astro.props;
 
 const posters = import.meta.glob<{ default: ImageMetadata }>('../assets/showcase/*-poster.png', {
   eager: true,
@@ -39,7 +36,7 @@ const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 const clip = `${base}showcase/${name}`;
 ---
 
-<figure class={className}>
+<figure>
   <div class="plate">
     <video
       muted
@@ -54,15 +51,6 @@ const clip = `${base}showcase/${name}`;
       <source src={`${clip}.webm`} type="video/webm" />
       <source src={`${clip}.mp4`} type="video/mp4" />
     </video>
-    <span class="clip label">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M7 5l12 7-12 7z" />
-      </svg>
-      Clip
-    </span>
   </div>
-  <figcaption>
-    <b>{number}</b>
-    {caption} Captured {record.captured}.
-  </figcaption>
+  <figcaption>Captured {record.captured}.</figcaption>
 </figure>

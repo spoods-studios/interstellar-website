@@ -121,32 +121,18 @@ if grep -rq 'og:title" content="[^"]*— Interstellar Engine"' dist --include='*
 fi
 echo "og:title de-duplication OK"
 
-echo "== DIST-02: the default card on every page but the showcase, which carries its own =="
+echo "== DIST-02: one card for shared links on every page =="
 DEFAULT_CARD="${PREFIX}og-default.png"
 CARD_FAIL=0
 while IFS= read -r f; do
   if is_redirect_stub "$f"; then continue; fi
   OG_IMAGE=$(attr_value 'property="og:image"' "$f")
-  if [ "$f" = "dist/index.html" ]; then
-    SHOWCASE_CARD="$OG_IMAGE"
-    if [ "$OG_IMAGE" = "$DEFAULT_CARD" ]; then
-      echo "FAIL: dist/index.html uses the default card, expected the showcase card"
-      CARD_FAIL=1
-    fi
-  elif [ "$OG_IMAGE" != "$DEFAULT_CARD" ]; then
+  if [ "$OG_IMAGE" != "$DEFAULT_CARD" ]; then
     echo "FAIL: $f og:image is '$OG_IMAGE', expected the default card '$DEFAULT_CARD'"
     CARD_FAIL=1
   fi
 done < <(find dist -name "*.html")
 [ "$CARD_FAIL" -eq 0 ]
-DISTINCT_IMAGES=$(grep -rho '<meta property="og:image" content="[^"]*"' dist --include='*.html' \
-  | sed -E 's/.*content="([^"]*)".*/\1/' | sort -u)
-DISTINCT_IMAGE_COUNT=$(printf '%s\n' "$DISTINCT_IMAGES" | wc -l)
-if ! [ "$DISTINCT_IMAGE_COUNT" -eq 2 ]; then
-  echo "FAIL: expected 2 distinct og:image values (the default card and the showcase card), found $DISTINCT_IMAGE_COUNT"
-  printf '%s\n' "$DISTINCT_IMAGES"
-  exit 1
-fi
 # `identify` is an ImageMagick system tool used only by this local harness --
 # it is not an npm dependency and the deploy never runs the suite. Fail loudly
 # naming it rather than silently skipping the one assertion that proves the
@@ -160,13 +146,7 @@ if [ "$DEFAULT_CARD_DIMENSIONS" != "1200x630" ]; then
   echo "FAIL: dist/og-default.png is ${DEFAULT_CARD_DIMENSIONS}, expected exactly 1200x630"
   exit 1
 fi
-SHOWCASE_CARD_FILE="dist/${SHOWCASE_CARD#"$PREFIX"}"
-read -r SHOWCASE_W SHOWCASE_H < <(identify -format '%w %h\n' "$SHOWCASE_CARD_FILE")
-if [ "$SHOWCASE_W" -lt 1200 ] || [ "$SHOWCASE_H" -lt 630 ]; then
-  echo "FAIL: $SHOWCASE_CARD_FILE is ${SHOWCASE_W}x${SHOWCASE_H}, below 1200x630"
-  exit 1
-fi
-echo "card images OK (default card $DEFAULT_CARD_DIMENSIONS, showcase card ${SHOWCASE_W}x${SHOWCASE_H})"
+echo "card image OK ($DEFAULT_CARD_DIMENSIONS)"
 
 echo "== DIST-02: descriptions are not collapsed onto shared boilerplate =="
 # If the extractor ever stopped skipping a shared leading blockquote/heading,

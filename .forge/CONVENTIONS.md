@@ -13,7 +13,7 @@
 - Pure helpers live in `src/lib/*.ts` with top-level `node:assert/strict` checks in `tests/lib.smoke.mjs` (no separate JS test framework is installed).
 - Smoke tests are `tests/<area>.smoke.sh`, discovered by `tests/run-all.sh`; site-build smoke tests source `tests/helpers/build.sh` (`build_site`). Expected content counts come from `tests/helpers/content-expectations.mjs`.
 - Content commits (promoted roadmap and page `.md` files) deploy on push; `PROMOTE-MANIFEST.md` records promotion rules from `../vault/`.
-- Showcase copy uses the technical devlog voice (`vault/devlog/VOICE.md`); showcase media change only through `tools/showcase-encode.sh` from a verified engine capture (clips within 1.0 MB WebM / 1.5 MB MP4, stills within 2 MB).
+- Start page copy is short and written for players; every sentence is true of the game today and names no engine, pad or company of today. Showcase media change only through `tools/showcase-encode.sh` from a verified engine capture (clips within 1.0 MB WebM / 1.5 MB MP4, stills within 2 MB).
 - Repo decisions live in `.forge/REJECTED.md`; cross-repo decisions live in `../.forge/REJECTED.md`.
 
 ## Shared Homes

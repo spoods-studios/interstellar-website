@@ -57,29 +57,14 @@ while [ "${#QUEUE[@]}" -gt 0 ]; do
   done
 done
 
-HERO=$(grep -oP '<picture\b[^>]*>.*?</picture>' <<<"$HTML" | grep 'fetchpriority="high"' || true)
-if [ "$(grep -c . <<<"$HERO")" -ne 1 ]; then
-  echo "perf-log: $PAGE does not carry exactly one <picture> with fetchpriority=\"high\" (the hero still)" >&2
-  exit 1
-fi
-HERO_AVIF=$(grep -oP '<source[^>]*type="image/avif"[^>]*>' <<<"$HERO" \
-  | grep -oP 'srcset="\K[^"]*' \
-  | tr ',' '\n' \
-  | awk '{print $1}' \
-  | while IFS= read -r url; do [ -z "$url" ] || to_dist_path "$url"; done || true)
-if [ -z "$HERO_AVIF" ]; then
-  echo "perf-log: the hero still in $PAGE has no AVIF srcset candidate" >&2
-  exit 1
-fi
-HERO_BYTES=0
-for f in $HERO_AVIF; do
-  require_file "$f"
-  size=$(wc -c < "$f")
-  [ "$size" -le "$HERO_BYTES" ] || HERO_BYTES=$size
-done
+IMAGES=$(cat "$PAGE" "${SCRIPTS[@]}" \
+  | grep -oE '/_astro/[A-Za-z0-9_.-]+\.(svg|png)' \
+  | while IFS= read -r url; do to_dist_path "$url"; done \
+  | sort -u || true)
+for img in $IMAGES; do require_file "$img"; done
 
-BYTES=$HERO_BYTES
-for f in "$PAGE" $STYLESHEETS $FONTS "${SCRIPTS[@]}"; do
+BYTES=0
+for f in "$PAGE" $STYLESHEETS $FONTS $IMAGES "${SCRIPTS[@]}"; do
   BYTES=$((BYTES + $(wc -c < "$f")))
 done
 

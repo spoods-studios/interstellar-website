@@ -113,7 +113,7 @@ export default defineConfig({
     // keep matching.
     processor: satteri({ mdastPlugins }),
     shikiConfig: {
-      theme: 'github-light', // Astro/Shiki default is github-dark -- must override (D-22/D-41)
+      theme: 'github-dark',
     },
   },
 });
