@@ -26,8 +26,8 @@ integrated knowledge base that teaches real orbital mechanics.
 
 ## Operating Context
 
-- Solo developer, Spoods Studios. PC (Steam) Early Access planned at $15 with
-  free content updates; no Steam page or Patreon is live yet.
+- Solo developer, Spoods Studios. The game is for PC (Steam) and free forever, funded
+  by Patreon and optional contributions (D-CX); no Steam page or Patreon is live yet.
 - The Discord invite is the only live call to action; `/feedback/` also takes bug reports and suggestions without an account.
 - A launch-news email list (Buttondown, double opt-in, age box) sits in every footer and at `/newsletter/`; until its URL is set the forms show a Discord fallback.
 - Progress ships milestone by milestone (Era 0 done, Era 1 in progress); the
