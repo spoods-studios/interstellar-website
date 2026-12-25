@@ -71,6 +71,7 @@ You are told which trip is yours and the preview URL to start at. Each trip is a
 - **When can I play and what does it cost?** Set viewport to `1440` × `900`. You saw a clip of the game and want to find out when you can play it, on what machine, what it will cost, how to hear when it is ready, and where to send feedback if you have some. Look at any forms you find without submitting them.
 - **Back after a month.** Set viewport to `1440` × `900`. You visited a month ago and came back to find out what has happened since, and what comes next.
 - **Keyboard only.** Set viewport to `1440` × `900`. Your mouse is broken. Do the first visit using only the keyboard (`Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape`, arrow keys — never `browser_click` or `browser_hover`) and pay attention to where you are on the page. Do not submit any form.
+- **Reduced motion.** Set viewport to `1440` × `900` (with reduced motion enabled as instructed in your prompt). You get motion sick from moving web pages and keep reduced motion turned on in your system. Do the first visit and decide whether the page is comfortable to read and worth following.
 - **Slow connection.** Set viewport to `1440` × `900`. You are on a train with a weak signal (the preview URL you are given is throttled). Do the first visit and decide whether you wait for the site or close the tab.
 
 A thorough trip takes 20 to 60 browser actions and 10 to 25 screenshots. Do not stop early just because the first screen looks fine: see your wish through to the end.
