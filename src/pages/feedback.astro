@@ -73,7 +73,7 @@ const description =
       <noscript>
         <p class="fb-fallback">
           This form needs JavaScript to send. You can file the same report in Discord with{' '}
-          <strong>/bug</strong> or <strong>/suggest</strong> in #bug-reports.{' '}
+          <code>/bug</code> or <code>/suggest</code> in <strong>#bug-reports</strong>.{' '}
           <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">
             Join the Discord
           </a>
@@ -83,7 +83,7 @@ const description =
   ) : (
     <p class="fb-fallback">
       The report form is not open yet. You can file the same report in Discord with{' '}
-      <strong>/bug</strong> or <strong>/suggest</strong> in #bug-reports.{' '}
+      <code>/bug</code> or <code>/suggest</code> in <strong>#bug-reports</strong>.{' '}
       <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">
         Join the Discord
       </a>
@@ -113,3 +113,9 @@ const description =
     if (form) initFeedbackForm(form);
   </script>
 </BaseLayout>
+
+<style>
+  .fb-fallback {
+    align-self: start;
+  }
+</style>
