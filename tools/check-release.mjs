@@ -111,8 +111,8 @@ function validateReleaseConfig(root) {
     errors.push('kind must be "website"');
   }
 
-  if (data.maturity !== 'mature' && data.maturity !== 'early') {
-    errors.push('maturity must be "mature" or "early"');
+  if (data.maturity !== 'mature' && data.maturity !== 'mvp') {
+    errors.push('maturity must be "mature" or "mvp"');
   }
 
   if (typeof data.dark_only_confirm !== 'boolean') {
