@@ -51,6 +51,36 @@ feature work is only for real site work (Era 2 press kit, feature changes).
   build-sha freshness stamp on every page. A red smoke job means readers see
   a broken site — fix before anything else.
 
+## Visit it like a person
+
+Before major site changes or public releases, send fresh visitor agents through a local preview (`npm run build && npm run preview`) using `VISITOR.md` and the headless Forge browser (`forge-browser start` / `forge-browser stop`, released immediately after each trip). The automated smoke tests (`npm test`) and post-deploy `live-probe.sh` do not replace it, and it does not replace them.
+
+### Send the visitor
+
+1. Record the exact git commit SHA the local preview was built from before launching any visitor.
+2. Each visitor is a fresh agent in an empty working directory outside every checkout, with permission to call `jbc` browser tools, read `VISITOR.md` and its own screenshots, write `notes.md`, and run `forge-browser start` / `forge-browser stop`. Whoever writes `VISITOR.md` must not be the visitor, and the visitor reads nothing else (no source code, notes, git history, or other docs).
+3. Run **one visitor at a time** on the shared headless `forge-browser` so concurrent trips never fight over viewport dimensions, tabs, or browser claims. Each visitor closes its tab and runs `forge-browser stop` before the next begins.
+4. Prompt: read `<checkout>/VISITOR.md` and do what it says; it is the only document you may read; your trip is `<trip name>`; start at `<local preview URL>`; never touch the live site beyond looking at it, and never submit a form or newsletter sign-up; nobody can answer questions.
+5. For the **Slow connection** trip, point the visitor at a local throttling proxy in front of `astro preview` (for example, ~400 Kbps with 150 ms RTT) so loading behavior and heavy assets are observed realistically.
+
+### Freeze, audit and verify
+
+1. Freeze each run's `notes.md` and `shots/` (`sha256sum`) before comparing or fixing anything.
+2. Audit the visitor's session log (`agent.jsonl`): verify it opened no files besides `VISITOR.md` and its own `./shots/*.png` / `notes.md`, ran no browser JS evaluation (`browser_evaluate` / `browser_run_code_unsafe`), stayed on localhost, and ran no unauthorized shell commands. Any contaminated run is discarded and re-run.
+3. **Never pass a complaint on before the second check.** Have a second fresh agent hold every complaint in `notes.md` against the saved screenshots (checking layout overflow, nav wrapping, tap-target crowding, focus rings, keyboard traps, skip links, broken links/states, video/image preloading, layout jumps, and whether the visitor misread or missed a control). On Setare, 11 of 234 complaints were the player's own mistake.
+4. Separate verified true faults from false alarms, matters of brand taste, and operator text (voice, claims, dates, names — never altered without operator direction; list them instead). Record in the report what the writer of `VISITOR.md` had read about the site beforehand.
+5. Fix plainly broken layout, dead links, wrong states, accessibility and slow loading on branches with before-and-after screenshots and tests.
+
+### What a visitor can't judge
+
+| Not judged | Handled instead |
+|---|---|
+| Phone ergonomics (`390 × 844` in desktop headless Chrome is a narrow window, not a phone: no touch input, no virtual keyboard, no mobile browser quirks, no one-handed reach) | Real device check by the operator |
+| Smooth scrolling, frame rate and motion smoothness (single pictures show before/after states, not motion between frames) | Operator eye on a live browser and performance traces |
+| Brand taste and visual direction | Operator review against `DESIGN.md` |
+| Operator text (voice, claims, dates, names) | Listed for the operator; never rewritten unilaterally |
+| Real external form submission (Buttondown, feedback Worker, live Discord invite) | Staging/operator verification; visitors never submit forms |
+
 ## Known gaps (v1.0 close, accepted)
 
 - **ANLT-01 deferred (D-61):** GoatCounter analytics mechanism shipped but not
