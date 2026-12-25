@@ -79,8 +79,8 @@ export function assertGoatcounterConfigured() {
   return code;
 }
 
-// Shows the frame for a picture of the running game in the middle of the start page.
-export const CAPTURE_FRAME = (process.env.CAPTURE_FRAME ?? 'on') === 'on';
+// Shows a frame for a picture of the running game in place of the models on the start page.
+export const CAPTURE_FRAME = (process.env.CAPTURE_FRAME ?? 'off') === 'on';
 
 export const FEEDBACK_URL = process.env.FEEDBACK_URL ?? '';
 

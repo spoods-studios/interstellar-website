@@ -10,6 +10,7 @@ const BEAM_SETTLE = 3.4;
 const PULSE_LIFE = 3.2;
 const ROCKET = 3;
 const UNIFORMS = [
+  'uStars',
   'uS',
   'uT',
   'uTp',
@@ -55,6 +56,7 @@ export async function initDots(stage: HTMLElement): Promise<void> {
   if (!canvas || !sky) throw new Error('dots: the stage has no canvas');
   const sections = [...stage.querySelectorAll<HTMLElement>('[data-shape]')];
   const texts = [...stage.querySelectorAll<HTMLElement>('[data-dim]')];
+  const stars = Number(sections.some((s) => s.dataset.shape === 'stars'));
   const nav = document.querySelector<HTMLElement>('.over-stage nav');
   if (sections.length !== SHAPES) {
     throw new Error(`dots: ${sections.length} sections for ${SHAPES} shapes`);
@@ -264,6 +266,7 @@ export async function initDots(stage: HTMLElement): Promise<void> {
     gl.viewport(0, 0, canvas!.width, canvas!.height);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(program);
+    gl.uniform1f(uniforms.uStars, stars);
     gl.uniform1f(uniforms.uS, at);
     gl.uniform1f(uniforms.uT, clock);
     gl.uniform1f(uniforms.uTp, beamTime);

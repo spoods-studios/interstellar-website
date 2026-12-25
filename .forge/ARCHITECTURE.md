@@ -8,9 +8,10 @@
 - `astro.config.mjs` registers the `sitemap()` integration alongside the Sätteri markdown processor and a `SLUG_REDIRECTS` map sending every taken-down path to the site root.
 - `src/layouts/BaseLayout.astro` is the shared HTML shell (head/meta/OG tags, header nav (Roadmap, Feedback, Discord CTA), footer, GoatCounter script, build-sha marker) used by every page; it imports no animation code.
 - `src/layouts/PostLayout.astro` wraps `BaseLayout` and adds breadcrumbs, meta line, table of contents and back link; used by the roadmap routes.
-- `src/pages/index.astro` renders the start page: five sections (`data-shape`), one per shape the dots form, over a sticky canvas. The middle one holds a frame for a capture, or plain text when `CAPTURE_FRAME` is off.
+- `src/pages/index.astro` renders the start page: five sections (`data-shape`), one per shape the dots form, over a sticky canvas. The middle one shows the 3D models listed in `src/assets/models/models.json`, or a frame for a capture when `CAPTURE_FRAME` is on.
   Its bundled `<script>` is the only importer of `src/scripts/clip-play.ts` and `src/scripts/dots/`.
 - `src/components/ShowcaseClip.astro` renders one `<video>` with WebM and MP4 sources, a poster from `src/assets/showcase/<name>-poster.png` and its capture date; it throws when either is missing. The start page uses it for the first entry of `captures.json` and shows an empty frame while there is none.
+- `src/components/ModelView.astro` renders one model: the still `src/assets/models/<name>.png` (transparent ground), or a turning clip from `public/models/<name>.webm` and `.mp4` with the still as poster when its `clip` is true. A clip is drawn on the page's ground `#0b0c12`.
 - `src/scripts/clip-play.ts` plays clips through an `IntersectionObserver` (200px margin, max two at once, never under reduced motion or Save-Data) and imports no animation library.
 - `src/scripts/dots/` draws the dots with WebGL 2: `stage.ts` runs the page (scroll, mouse, touch, stills), `shaders.ts` places and moves every dot on the GPU, `shapes.ts` deals the dots to the shapes, `rules.ts` holds the scroll and slow-machine rules.
 - `src/pages/roadmap/index.astro` renders `pages/roadmap.md` plus a generated list of links to closed-milestone detail pages.
@@ -54,7 +55,7 @@
 - `src/components/` — `TableOfContents.astro`, `ShowcaseClip.astro`, `NewsletterForm.astro`.
 - `src/scripts/` — `dots/`, `clip-play.ts`, `feedback-form.ts`, `newsletter-form.ts`.
 - `src/lib/` — shared TypeScript/JS helpers consumed across routes and `astro.config.mjs`.
-- `src/assets/` — `fonts/` (self-hosted Archivo and Unbounded), `brand/` (logo), `dots/` (land map from Natural Earth, public domain), `showcase/` (clip posters and `captures.json` capture dates).
+- `src/assets/` — `fonts/` (self-hosted Archivo and Unbounded), `brand/` (logo), `dots/` (land map from Natural Earth, public domain), `models/` (stills of 3D models and their list), `showcase/` (clip posters and `captures.json` capture dates).
 - `src/styles/global.css` — the site's one stylesheet.
 - `public/` — static passthrough files (favicon, default OG image, clips).
 - `tests/` — shell smoke tests driven by `run-all.sh`, a bare-Node `lib.smoke.mjs` and `live-probe.sh` for post-deploy checks.

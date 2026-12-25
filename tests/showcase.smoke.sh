@@ -125,8 +125,11 @@ BASE=$(grep -oP "^const BASE = '\K[^']+" astro.config.mjs)
 NORMALIZED_BASE="${BASE%/}/"
 INVITE=$(site_value DISCORD_INVITE_URL)
 
-echo "== The page works with the empty frame, without it, and with a capture =="
-build_variant "$T/without" CAPTURE_FRAME=off >/dev/null
+echo "== The page works with the models, a turning model, the empty frame and a capture =="
+scratch_tree "$T/turning"
+sed -i '0,/"clip": false/s//"clip": true/' "$T/turning/src/assets/models/models.json"
+build_in "$T/turning" >/dev/null
+build_variant "$T/frame" CAPTURE_FRAME=on >/dev/null
 scratch_tree "$T/capture"
 mkdir -p "$T/capture/public/showcase"
 touch "$T/capture/public/showcase/demo.webm" "$T/capture/public/showcase/demo.mp4"
@@ -137,7 +140,7 @@ node -e '
 const fs = require("fs");
 const [base, invite, scratch] = process.argv.slice(1);
 const fails = [];
-const pages = { frame: "dist/index.html", without: `${scratch}/without/dist/index.html`, capture: `${scratch}/capture/dist/index.html` };
+const pages = { models: "dist/index.html", turning: `${scratch}/turning/dist/index.html`, frame: `${scratch}/frame/dist/index.html`, capture: `${scratch}/capture/dist/index.html` };
 for (const [name, file] of Object.entries(pages)) {
   const html = fs.readFileSync(file, "utf8");
   const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1].trim());
@@ -148,7 +151,10 @@ for (const [name, file] of Object.entries(pages)) {
   for (const href of [`${base}roadmap/`, `${base}feedback/`, `${base}newsletter/`, invite])
     if (!html.includes(`href="${href}"`)) fails.push(`${name}: no link to ${href}`);
   if (html.includes("class=\"plate empty") !== (name === "frame")) fails.push(`${name}: the empty frame is ${name === "frame" ? "missing" : "there"}`);
-  if (/<video\b/.test(html) !== (name === "capture")) fails.push(`${name}: the clip is ${name === "capture" ? "missing" : "there"}`);
+  const count = (re) => [...html.matchAll(re)].length;
+  const want = { models: [3, 0], turning: [2, 1], frame: [0, 0], capture: [0, 1] }[name];
+  if (count(/<picture\b/g) !== want[0] || count(/<video\b/g) !== want[1]) fails.push(`${name}: ${count(/<picture\b/g)} stills and ${count(/<video\b/g)} clips, expected ${want}`);
+  for (const [, alt] of html.matchAll(/<picture\b[\s\S]*?<img\b[^>]*\balt="([^"]*)"/g)) if (!alt) fails.push(`${name}: a model has no description`);
   if (html.includes("2031-04-05") !== (name === "capture")) fails.push(`${name}: wrong capture date`);
 }
 for (const f of fails) console.log(`FAIL: ${f}`);

@@ -59,6 +59,6 @@ integrated knowledge base that teaches real orbital mechanics.
 
 ## Product Principles
 
-- Show the real thing: every image and clip of the game is engine output. The dots on the start page are a drawing and the page says so.
+- Show the real thing: every image and clip of the game is engine output. The dots on the start page are a drawing and its models are 3D models; the page says so.
 - Honest about state: current build and planned work are labelled as such.
 - Physics credibility first, spectacle in service of it.

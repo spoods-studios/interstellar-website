@@ -14,7 +14,7 @@ layout(location=3) in vec4 a1;
 layout(location=4) in vec4 a2;
 layout(location=5) in vec4 a3;
 layout(location=6) in vec4 a4;
-uniform float uS, uT, uTp, uDt, uAspect, uDotPx, uFall, uPush, uMouseR, uIntro, uGlobe, uFly;
+uniform float uStars, uS, uT, uTp, uDt, uAspect, uDotPx, uFall, uPush, uMouseR, uIntro, uGlobe, uFly;
 uniform vec2 uTilt;
 uniform vec4 uPlace[${SHAPES}];
 uniform vec4 uMouse, uPulse[${PULSES}], uRect[${RECTS}];
@@ -163,6 +163,19 @@ Dot earth() {
   return o;
 }
 
+/* The dots let go and only a few stay, as faint stars. */
+Dot drift() {
+  Dot o;
+  o.e = 1.;
+  o.g = 1.;
+  o.wrapped = false;
+  o.p = vec2((2. * rnd.x - 1.) * uAspect, 2. * rnd.y - 1.) * 1.1;
+  o.c = mix(PAPER, ICE, rnd.z);
+  o.r = 1.;
+  o.a = step(.95, fract(rnd.z * 7.)) * .5;
+  return o;
+}
+
 /* Low over the ground, looking along the flight: a real sphere seen from 0.10 radii up. */
 Dot flyover() {
   Dot o; o.e = 1.; o.g = 1.; o.wrapped = false;
@@ -278,6 +291,7 @@ Dot hole() {
 Dot shapeOf(int i) {
   if (i == 0) return pulsar();
   if (i == 1) return earth();
+  if (i == 2 && uStars > .5) return drift();
   if (i == 2) return flyover();
   if (i == 3) return rocket();
   return hole();
@@ -295,7 +309,7 @@ Dot starField() {
   float onEarth = 1. - min(1., abs(uS - 1.) * 2.2), onHole = 1. - min(1., abs(uS - 4.) * 2.2);
   o.a *= 1. - onEarth * step(length(o.p - globe.xy), globe.z);
   o.a *= 1. - onHole * step(length(o.p - uPlace[4].xy), uPlace[4].z * .24);
-  float low = 1. - min(1., abs(uS - 2.) * 2.2);
+  float low = uStars > .5 ? 0. : 1. - min(1., abs(uS - 2.) * 2.2);
   o.a *= 1. - low * step(o.p.y, -.27 - .09 * o.p.x * o.p.x);
   return o;
 }

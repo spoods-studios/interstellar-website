@@ -57,7 +57,7 @@ while [ "${#QUEUE[@]}" -gt 0 ]; do
   done
 done
 
-IMAGES=$(cat "$PAGE" "${SCRIPTS[@]}" \
+IMAGES=$({ perl -pe 's{<picture\b.*?</picture>}{$& =~ /loading="lazy"/ ? "" : $&}ge' <<<"$HTML"; cat "${SCRIPTS[@]}"; } \
   | grep -oE '/_astro/[A-Za-z0-9_.-]+\.(svg|png)' \
   | while IFS= read -r url; do to_dist_path "$url"; done \
   | sort -u || true)

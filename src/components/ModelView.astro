@@ -1,0 +1,53 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { base } from '../lib/base';
+
+export interface Props {
+  name: string;
+  label: string;
+  alt: string;
+  clip: boolean;
+}
+
+const { name, label, alt, clip } = Astro.props;
+
+const stills = import.meta.glob<{ default: ImageMetadata }>('../assets/models/*.png', {
+  eager: true,
+});
+const still = stills[`../assets/models/${name}.png`]?.default;
+if (!still) {
+  throw new Error(`ModelView: no still at src/assets/models/${name}.png for model "${name}"`);
+}
+const poster = clip ? await getImage({ src: still, format: 'webp', width: 1080 }) : null;
+---
+
+<figure class="model">
+  {poster ? (
+    <video
+      muted
+      loop
+      playsinline
+      preload="none"
+      poster={poster.src}
+      width={poster.attributes.width}
+      height={poster.attributes.height}
+      aria-label={alt}
+      disableRemotePlayback
+    >
+      <source src={`${base}models/${name}.webm`} type="video/webm" />
+      <source src={`${base}models/${name}.mp4`} type="video/mp4" />
+    </video>
+  ) : (
+    <Picture
+      src={still}
+      alt={alt}
+      formats={['avif', 'webp']}
+      fallbackFormat="png"
+      widths={[480, 800, still.width]}
+      sizes="(max-aspect-ratio: 21/20) 100vw, 50vw"
+      quality="high"
+    />
+  )}
+  <figcaption>{label}</figcaption>
+</figure>

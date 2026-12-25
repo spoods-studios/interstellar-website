@@ -2,7 +2,9 @@
 import { base } from '../lib/base';
 import { CAPTURE_FRAME, DISCORD_INVITE_URL } from '../lib/site.mjs';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ModelView from '../components/ModelView.astro';
 import ShowcaseClip from '../components/ShowcaseClip.astro';
+import models from '../assets/models/models.json';
 import captures from '../assets/showcase/captures.json';
 import pulsar from '../assets/brand/pulsar.svg?url';
 
@@ -58,14 +60,18 @@ const description =
       </div>
     </section>
   ) : (
-    <section data-shape>
+    <section class="models" data-shape="stars">
       <div class="pin">
         <div class="text" data-dim>
-          <h2>Come look at Earth</h2>
-          <p>
-            Go around it in about ninety minutes, or speed up time and watch day turn into night.
-          </p>
+          <h2>Built from the real thing</h2>
+          <p>These models for the game are made after photos of the real hardware.</p>
+          <p class="when">They are 3D models, not pictures from the game.</p>
         </div>
+      </div>
+      <div class="shelf">
+        {models.map((model) => (
+          <ModelView {...model} />
+        ))}
       </div>
     </section>
   )}
@@ -292,6 +298,40 @@ const description =
     object-fit: cover;
   }
 
+  .stage > .models {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    height: auto;
+  }
+
+  .models .pin {
+    padding-right: 0;
+  }
+
+  .models .shelf {
+    display: grid;
+    gap: 22vh;
+    padding: 45vh var(--edge) 55vh 0;
+  }
+
+  .model {
+    margin: 0;
+    text-align: center;
+  }
+
+  .model :is(img, video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 82vh;
+    object-fit: contain;
+  }
+
+  .model figcaption {
+    margin-top: 1em;
+    color: var(--paper-soft);
+  }
+
   .end .pin {
     align-items: flex-end;
     justify-content: center;
@@ -359,6 +399,25 @@ const description =
       min-height: calc(100svh - var(--field));
       padding-block: 30px 20px;
       align-items: flex-start;
+    }
+
+    .stage > .models {
+      display: block;
+      z-index: 2;
+      height: auto;
+      padding: 12svh 0 10svh;
+      background: var(--space);
+    }
+
+    .models .pin {
+      position: static;
+      min-height: 0;
+      padding: 0 var(--edge);
+    }
+
+    .models .shelf {
+      gap: 9svh;
+      padding: 7svh var(--edge) 0;
     }
 
     .stage h1 {

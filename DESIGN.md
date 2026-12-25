@@ -43,9 +43,10 @@ studio's `.forge/design/website.md`.
 ## Overview
 
 The start page is one field of dots on near-black. The dots form the pulsar of the logo and,
-as the visitor scrolls, flow into Earth with a craft in orbit, a low flight over Earth, a
+as the visitor scrolls, flow into Earth with a craft in orbit, a
 rocket on its plume and the black hole of Interstellar Engine. Beside each shape stand one
-heading and one or two sentences. Every other page has the same dark ground, colors and
+heading and one or two sentences. In the middle the dots thin out to stars and three large
+3D models of the game take their place. Every other page has the same dark ground, colors and
 fonts, without dots.
 
 ## Colors
@@ -79,10 +80,17 @@ subsets with `font-display: swap`.
 - 17,000 dots, 8,000 on a phone. When more than half of 90 frames come late, a fifth of the dots go, down to 45%.
 - Without JS or WebGL 2 the logo stands still in the canvas's place.
 
+## Models
+
+Three models on transparent ground, up to 82% of the window's height, with their name below.
+On wide screens they scroll past on the right while the text stays pinned on the left. On
+upright screens they follow the text and cover the canvas. The text says that they are 3D
+models and not pictures from the game. No engine, pad or name of a company of today.
+
 ## Capture frame
 
 16:9 on `panel` with a 1 px `line` border. A capture shows its date below. `CAPTURE_FRAME`
-in `src/lib/site.mjs` replaces the frame with a text section.
+in `src/lib/site.mjs` shows the frame in place of the models; it is off.
 
 ## Logos
 
